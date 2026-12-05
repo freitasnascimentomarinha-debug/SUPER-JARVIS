@@ -1,7 +1,7 @@
+#!/usr/bin/env bash
 # VOICE_ID: troque pelo ID da SUA voz oficial (exemplo abaixo: Honest Log).
 # OFFICIAL_VOICE_ID="avocado_v2:vd2_r8_rep1k_a042_v068_28k_g5k"
 
-#!/usr/bin/env bash
 # Verifica se o serviço de voz nativo do Muse voltou ao normal.
 # Renderiza uma frase curta de teste; exige 2 sucessos seguidos, porque o
 # serviço está instável e um acerto isolado não prova recuperação.
