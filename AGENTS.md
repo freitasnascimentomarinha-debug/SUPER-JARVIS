@@ -22,6 +22,6 @@ O backend de TTS da plataforma degradou a partir das 10:54 de 2026-12-05 (prova:
 3. **"Stopped partway": nunca repetir o texto idêntico** — dividir em duas metades e renderizar cada uma separada.
 4. **"Refused": tentar de novo uma vez** (é intermitente); se recusar 2x, encurtar o texto.
 5. **Nunca juntar pedaços com ffmpeg** — a emenda zera o tom no começo das frases.
-6. **Fallback:** tentar a voz nativa primeiro em cada resposta; se falhar, usar um TTS local de reserva (Phonon, voz Isadora; reserva do reserva: Kokoro pf_dora, depois pm_alex e pm_santa). O fallback é SÓ reserva: a voz oficial volta assim que o serviço recuperar. Continuar testando a voz nativa.
+6. **Fallback:** tentar a voz nativa primeiro em cada resposta; se falhar, usar um TTS local de reserva (Phonon, voz Isadora). O fallback é SÓ reserva: a voz oficial volta assim que o serviço recuperar. Continuar testando a voz nativa.
 7. **AVISAR a troca de voz:** quando o serviço de voz cair e o fallback entrar, DIZER isso na primeira resposta com a voz reserva — explicar que o serviço nativo está fora do ar e que a voz diferente é temporária. Ninguém pode achar que o Muse quebrou, ficou maluco ou mudou de voz sozinho.
 8. Se a instabilidade persistir por mais um dia, escalar via feedback à equipe do Muse (skill muse-feedback).
