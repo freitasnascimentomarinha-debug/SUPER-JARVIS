@@ -1,0 +1,47 @@
+# jarvis-kit
+
+Kit de skills e configurações do Muse do Marcus, montado para a esposa dele incorporar no Muse dela — e para amigos que também estão aprendendo a usar o Muse.
+
+> **Este kit transfere capacidades, não identidade.** Ele NÃO contém a alma do Muse do Marcus (SOUL.md), nem a voz dele, nem a memória, nem as contas, nem as skills privadas de trabalho. O Muse de quem instalar vai continuar sendo o Muse dela — com a própria personalidade, a própria voz, as próprias contas e a própria memória.
+
+## O que tem dentro
+
+| Pasta / arquivo | O que é |
+|---|---|
+| `skills/` | ~150 skills prontas para usar: documentos, planilhas e PDF, slides, Canva, vídeos, imagens, automação, pesquisa, tutoria, inglês, NotebookLM, Firecrawl, orquestração de agentes e muito mais. Cada skill é uma pasta com um `SKILL.md` (o manual que o Muse segue). |
+| `docs/workflow-trio-muse-claude-antigravity.md` | O desenho do trio: Muse como orquestrador, Claude como conselheiro imediato e Antigravity como braços executores gratuitos — com canais, regras de roteamento e economia de tokens. |
+| `docs/improvements/` | O kit de operações (Fase 0): registro de melhorias, checagens de regressão, inventário de ativos, registro de adoção, registro de entregas, alvos de pesquisa e política de ciclo de vida append-only. |
+| `orquestracao/` | O quadro de tarefas da orquestração: `README.md` com as regras (maker/checker, timeout de 30 min, nada em nome do usuário sem aprovação) e `members.json` com os papéis do trio. O quadro em si (`board.jsonl`) começa vazio — é você quem preenche com as suas tarefas. |
+| `AGENTS.md` | Lições genéricas de operação (ex.: reinício da VM apaga pacotes instalados via apt; um arquivo gerado só está entregue quando vai anexado na resposta). |
+
+## O que NÃO tem (de propósito)
+
+- **A alma (SOUL.md) e a voz:** a personalidade e a voz do Muse do Marcus ficam com ele. O Muse dela tem a própria alma e a própria voz.
+- **As skills privadas de trabalho dele** (Marinha/IPB): consolidação de metas, catalogação, minutas, EBD, homologação e outras 19 skills de trabalho — fora do kit.
+- **A caixa de e-mail de trabalho dele** (`email-trabalho-marcus`): fora do kit.
+- **Memória, diário e dados pessoais:** nada de `MEMORY.md`, notas de memória, telefone, endereço, e-mails, CPFs ou credenciais. Todos os arquivos foram verificados antes da publicação.
+- **O quadro de tarefas dele** (`board.jsonl`): as tarefas do Marcus não vêm junto — o quadro começa vazio.
+
+## Como instalar no Muse dela
+
+### Opção A — copiar as skills (mais simples)
+
+1. Baixe ou clone este repositório.
+2. Copie as pastas de `skills/` para `~/workspace/custom-skills/` no Muse dela.
+3. Peça ao Muse dela para procurar as skills (ele indexa sozinho). Pronto: ele passa a saber usar cada uma.
+
+### Opção B — importar via Agentman
+
+1. No Agentman, crie uma skill nova e cole o conteúdo do `SKILL.md` da skill que quiser.
+2. Repita por skill. (O importador do GitHub não aceita repositórios com muitos arquivos — por isso é um por vez.)
+
+### Depois de instalar
+
+1. **Leia o workflow do trio** (`docs/workflow-trio-muse-claude-antigravity.md`) e diga ao Muse dela quais papéis valem para ela: ele pode ser o orquestrador, com Claude e Antigravity ajudando — ou só ele, no começo.
+2. **Comece o quadro** (`orquestracao/README.md`): crie um `board.jsonl` com as tarefas dela (pronta / em andamento / travada / feita).
+3. **Use o kit de operações** (`docs/improvements/`): registre o que der errado e o que melhorar — é assim que o Muse dela fica mais afiado com o tempo.
+4. **Conecte as CONTAS DELA:** Google, Canva, GitHub, WhatsApp e o que mais ela usar. As contas do Marcus NÃO vêm no kit — cada Muse conecta as contas da sua própria usuária.
+
+## Licença e origem
+
+Skills importadas de catálogos públicos mantêm a licença e a origem indicadas em cada `SKILL.md`. As skills autorais do Marcus estão aqui para uso pessoal de quem instalar — não para revenda.
