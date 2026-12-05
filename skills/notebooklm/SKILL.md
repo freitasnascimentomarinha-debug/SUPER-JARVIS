@@ -45,6 +45,7 @@ Roteamento:
 - **Pergunta sobre os documentos/notas dele** → perguntar no caderno do NotebookLM (as fontes respondem com citação).
 - **Gerar algo a partir das notas** (resumo em áudio, vídeo, mapa mental, infográfico, teste, slides) → Studio do caderno.
 - **Guardar um fato, decisão ou aprendizado novo** (de uma conversa, e-mail ou pesquisa) → escrever/atualizar a nota .md certa na pasta do Drive (nunca só no chat) e depois reenviar a nota ao NotebookLM (as fontes são estáticas — sem reenvio, o caderno não vê a mudança).
+- **Lembrança do Muse sobre o usuário** (preferências, decisões, compromissos) → `~/MEMORY.md` (memória do Muse, não o caderno).
 - **Escrever/organizar notas à mão com links** → Obsidian no celular dele (opcional; o Muse trabalha direto nos arquivos .md do Drive e não precisa do app).
 - **Método avançado do cofre** (reescrever páginas em vez de só acrescentar, reconciliar contradições, manutenção programada) → skill **obsidian-second-brain**.
 
