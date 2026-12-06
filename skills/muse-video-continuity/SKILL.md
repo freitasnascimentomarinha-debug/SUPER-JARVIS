@@ -201,6 +201,29 @@ generation-side and post-side (see `references/color-lock.md`):
   the famous line, shoot that beat without the face in frame
   (wide shot from behind, voice over the image) instead of
   retrying the same close-up.
+- **Notas de casos — desvios do modelo (dez/2026, vídeo de
+  descanso do Jarvis).** Três desvios reais, confirmados em
+  close-ups pelo agente e pelo usuário:
+  1. **A joia da testa pode renderizar amarelo-esverdeada
+     pálida** em vez de amarelo vivo — no v1 do descanso ela saiu
+     esverdeada perto da joia. Correção que funcionou (v2):
+     "solid, flat, saturated GOLDEN-YELLOW stone, like amber —
+     NOT glowing, NOT a light, NOT green". Verificar sempre com
+     close-up da cabeça antes de aprovar.
+  2. **O modelo copia a joia da testa para as mãos** — hexágono
+     amarelo no dorso da mão segurando a caneca + pedras coloridas
+     nos dedos da outra mão. Dois parágrafos reforçados de HANDS
+     ("COMPLETELY PLAIN... NO gem, NO yellow stone, NO hexagon...
+     Do NOT copy the forehead gem onto the hand") NÃO resolveram.
+     Workaround NÃO testado: esconder as mãos (ex.: sob o
+     cobertor, sem caneca). O usuário aprovou o v2 mesmo com o
+     defeito na mão ("Está muito boa, pode ser essa daí") — ou
+     seja, defeito aceito naquele vídeo, não resolvido.
+  3. **Um arco fino de headphone sobre o topo insiste em
+     aparecer** apesar de "NO headband" no prompt. Aceito pelo
+     usuário quando joia + coroa ficam visíveis (caso do vídeo de
+     bom dia: "Perfeito") — não é defeito quando os detalhes de
+     assinatura estão no lugar.
 - **Name collisions:** never put a famous person's full name in a
   prompt when a namesake exists — the model will pull the more
   famous face. Describe the person instead ("a fair-skinned German
