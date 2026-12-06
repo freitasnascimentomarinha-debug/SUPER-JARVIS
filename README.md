@@ -8,7 +8,8 @@ Kit de skills e configurações do Muse do Marcus, montado para a esposa dele in
 
 | Pasta / arquivo | O que é |
 |---|---|
-| `skills/` | ~150 skills prontas para usar: documentos, planilhas e PDF, slides, Canva, vídeos, imagens, automação, pesquisa, tutoria, inglês, NotebookLM, Firecrawl, orquestração de agentes e muito mais. Cada skill é uma pasta com um `SKILL.md` (o manual que o Muse segue). |
+| `skills/` | 210 skills prontas para usar: documentos, planilhas e PDF, slides, Canva, vídeos, imagens, automação, pesquisa, tutoria, inglês, NotebookLM, Firecrawl, orquestração de agentes e muito mais. Cada skill é uma pasta com um `SKILL.md` (o manual que o Muse segue). |
+| `docs/sistema-jarvis-hermes.md` | Como ficou resolvido o sistema: o trio, a relação Jarvis ↔ Hermes, o olheiro, o programa de estudos e as skills de design e vídeo absorvidas em 06/12/2026. |
 | `docs/workflow-trio-muse-claude-antigravity.md` | O desenho do trio: Muse como orquestrador, Claude como conselheiro imediato e Antigravity como braços executores gratuitos — com canais, regras de roteamento e economia de tokens. |
 | `docs/improvements/` | O kit de operações (Fase 0): registro de melhorias, checagens de regressão, inventário de ativos, registro de adoção, registro de entregas, alvos de pesquisa e política de ciclo de vida append-only. |
 | `orquestracao/` | O quadro de tarefas da orquestração: `README.md` com as regras (maker/checker, timeout de 30 min, nada em nome do usuário sem aprovação) e `members.json` com os papéis do trio. O quadro em si (`board.jsonl`) começa vazio — é você quem preenche com as suas tarefas. |
