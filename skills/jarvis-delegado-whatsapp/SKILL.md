@@ -53,6 +53,7 @@ O Marcus pode pedir: "cria um vídeo seu falando X e põe no meu status" — ex.
 - **PROVADO 2026-12-06:** o vídeo de bom dia foi postado duas vezes — 13:07 sem legenda (o Marcus apagou) e 13:10 COM a legenda, confirmado no visualizador ("Você — Hoje às 13:10", "Status 1 de 1", legenda visível na parte inferior).
 - **REGRA: publicar no status é publicar em nome do Marcus — só postar quando ele disser explicitamente "posta" / "coloca no status".** Fazer o vídeo sem postar é preparo; postar sem ordem é proibido.
 - **Legenda (regra do Marcus, 2026-12-06):** todo status postado pelo Jarvis leva a legenda `Postado pela IA do Marcus, Jarvis` — para todo mundo saber que foi o Jarvis que postou.
+- **Sincronização Web → celular pode falhar (dez/2026, vídeo de descanso):** o status do descanso aparece como postado no WhatsApp Web (13:31, com legenda, "Status 2 de 2", 0 visualizações) mas NÃO aparece no celular do Marcus, mesmo após ele fechar, reabrir e atualizar o app. Combinado com ele: só tentar postar de novo quando ele disser. **NUNCA repostar sem ele pedir** — repostar sem ordem duplicaria o status.
 
 ## Regras
 
