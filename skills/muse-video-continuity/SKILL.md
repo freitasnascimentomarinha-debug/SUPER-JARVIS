@@ -183,6 +183,7 @@ generation-side and post-side (see `references/color-lock.md`):
   the most visible continuity failure there is. (Real case: the
   monk's black pileolus was present in segments 1–2 and absent in
   segment 3, and the dissolve made it pop in and out.)
+- **The opening frames can be unsettled — check them, then trim, don't regenerate.** The model can need a few frames to settle the signature details: in the bom dia status video (2026-12-06) the first frame had NO sunglasses and NO headphones, and they popped in at ~0.25 s. Diagnosis: a montage of the first second (`ffmpeg -vf "fps=4,scale=320:320,tile=5x1" -t 1.3`) shows exactly when each detail appears. Fix: trim the unsettled head (`-ss 0.3` — the dialogue starts at ~1 s, so nothing is lost) plus a short fade-in (`fade=t=in:st=0:d=0.2`), re-encode 720p `yuv420p`. Re-verify: the new first frame shows the full character, and re-transcribe the audio to confirm the dialogue is intact. Result: the user said "Perfeito". Lesson: a late-popping detail is a trim, not a reshoot — always check the first second, not only the middle of the clip.
 - **If the model cannot hold a small detail through a framing
   change, remove the detail from the design.** Two failed retries
   proved the point: the same skullcap rendered black, then absent,
@@ -300,6 +301,7 @@ avatar, after two rejected versions:
 - **Delivery:** re-encode to 720p `yuv420p` for WhatsApp (`ffmpeg
   scale=720:720,format=yuv420p`, `+faststart`); verify decode and
   transcribe the audio before delivering.
+- **Single-take short (greeting/status) — worked 2026-12-06 (bom dia).** One 10 s take, no chaining: the approved still (`~/workspace/your_files/curto-last-frame.png`) as the image input, short prompt (HEAD paragraph + character block verbatim + waist-up framing + clean office scene + quoted pt-BR dialogue in Sound). Delivery checklist before handing over: (a) extract a mid-segment frame (3 s) and LOOK at it — gem, crown, sunglasses, headphones, tuxedo all present; (b) transcribe the audio (faster-whisper, pt) and confirm the dialogue matches the script; (c) re-encode 720×720 `yuv420p` `+faststart`; (d) CHECK THE OPENING FRAMES — see the cold-open rule below.
 - **Limits:** 10 s per take (Muse), 8 s (Flow/Veo); a 30 s single take
   without cuts does not exist in either. Famous-character reference
   images are blocked by Flow's policy — generate with Muse.
