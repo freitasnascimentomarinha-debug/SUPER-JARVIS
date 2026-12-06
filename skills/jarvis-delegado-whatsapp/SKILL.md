@@ -1,4 +1,4 @@
-# Jarvis delegado no WhatsApp — responder quando chamado (@Jarvis), enviar áudio, documento e vídeo para pessoas e grupos
+# Jarvis delegado no WhatsApp — responder quando chamado (@Jarvis), enviar áudio, documento e vídeo para pessoas e grupos, postar no status
 
 Quando o Marcus pede "Jarvis, manda isso pra fulano", "faz esse documento pra fulano", "manda esse documento nesse grupo", "resolve o problema desse cara" ou "faz um vídeo pra ele", o Jarvis age DENTRO do WhatsApp do Marcus, falando com as pessoas por ele. É para parecer que o Jarvis está integrado na conversa — high-tech, coisa de outro mundo.
 
@@ -46,12 +46,13 @@ Toda mensagem de voz do Jarvis chega em DUAS partes, sempre:
   - Regras de vídeo: o Muse gera 960×960, no máximo 10 s por tomada; para WhatsApp entregar sempre em **720×720 com `format=yuv420p`**; o diálogo em pt-BR vai no campo Sound do prompt (a voz e a boca já nascem sincronizadas, nunca narrar por cima). Personagem famoso → gerar com o Muse direto, nunca tentar o Flow primeiro (o Flow bloqueia imagem de personagem famoso).
   - O vídeo vai como arquivo de vídeo na conversa, com o selo na mensagem que acompanha (ou como resposta citada ao vídeo, igual ao áudio).
 
-## Status do WhatsApp
+## Status do WhatsApp — o Jarvis CONSEGUE postar no status
 
-O Marcus pode pedir: "cria um vídeo seu falando X e põe no meu status" — ex.: "bom dia, excelente domingo", "Feliz Natal" para os amigos.
-- O vídeo é feito com o Muse (mesmas regras de vídeo acima) e publicado pelo WhatsApp Web: seção Status → "Adicionar atualização de status" → "Fotos e vídeos" (verificado 2026-12-06: o botão existe e vídeo é aceito; também há "Meu status" com "+" e área de arrastar e soltar). O status some após 24 h.
+O Marcus pode pedir: "cria um vídeo seu falando X e põe no meu status" — ex.: "bom dia, excelente domingo", "Feliz Natal" para os amigos. **Sim, o Jarvis consegue: criar o vídeo E publicar no status.**
+- O vídeo é feito com o Muse (mesmas regras de vídeo acima) e publicado pelo WhatsApp Web: seção Status → "Adicionar atualização de status" → "Fotos e vídeos" → enviar o arquivo → escrever a legenda no campo "Adicione uma legenda" → publicar com "Enviar 1 item selecionado". Sem cortar o vídeo (até 60 s cabe; o de bom dia tinha 9,7 s). Também há "Meu status" com "+" e área de arrastar e soltar. O status some após 24 h.
+- **PROVADO 2026-12-06:** o vídeo de bom dia foi postado duas vezes — 13:07 sem legenda (o Marcus apagou) e 13:10 COM a legenda, confirmado no visualizador ("Você — Hoje às 13:10", "Status 1 de 1", legenda visível na parte inferior).
 - **REGRA: publicar no status é publicar em nome do Marcus — só postar quando ele disser explicitamente "posta" / "coloca no status".** Fazer o vídeo sem postar é preparo; postar sem ordem é proibido.
-- **Legenda (regra do Marcus, 2026-12-06):** todo status postado pelo Jarvis leva a legenda `Postado pela IA do Marcus, Jarvis` — para todo mundo saber que foi o Jarvis que postou. O primeiro status (13:07, sem legenda) foi apagado pelo Marcus; o repost com a legenda é o que vale.
+- **Legenda (regra do Marcus, 2026-12-06):** todo status postado pelo Jarvis leva a legenda `Postado pela IA do Marcus, Jarvis` — para todo mundo saber que foi o Jarvis que postou.
 
 ## Regras
 
