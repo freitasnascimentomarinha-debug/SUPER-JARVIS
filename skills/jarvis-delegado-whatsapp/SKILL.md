@@ -46,6 +46,13 @@ Toda mensagem de voz do Jarvis chega em DUAS partes, sempre:
   - Regras de vídeo: o Muse gera 960×960, no máximo 10 s por tomada; para WhatsApp entregar sempre em **720×720 com `format=yuv420p`**; o diálogo em pt-BR vai no campo Sound do prompt (a voz e a boca já nascem sincronizadas, nunca narrar por cima). Personagem famoso → gerar com o Muse direto, nunca tentar o Flow primeiro (o Flow bloqueia imagem de personagem famoso).
   - O vídeo vai como arquivo de vídeo na conversa, com o selo na mensagem que acompanha (ou como resposta citada ao vídeo, igual ao áudio).
 
+## Status do WhatsApp
+
+O Marcus pode pedir: "cria um vídeo seu falando X e põe no meu status" — ex.: "bom dia, excelente domingo", "Feliz Natal" para os amigos.
+- O vídeo é feito com o Muse (mesmas regras de vídeo acima) e publicado pelo WhatsApp Web: seção Status → "Adicionar atualização de status" → "Fotos e vídeos" (verificado 2026-12-06: o botão existe e vídeo é aceito; também há "Meu status" com "+" e área de arrastar e soltar). O status some após 24 h.
+- **REGRA: publicar no status é publicar em nome do Marcus — só postar quando ele disser explicitamente "posta" / "coloca no status".** Fazer o vídeo sem postar é preparo; postar sem ordem é proibido.
+- **Legenda (regra do Marcus, 2026-12-06):** todo status postado pelo Jarvis leva a legenda `Postado pela IA do Marcus, Jarvis` — para todo mundo saber que foi o Jarvis que postou. O primeiro status (13:07, sem legenda) foi apagado pelo Marcus; o repost com a legenda é o que vale.
+
 ## Regras
 
 - Uma mensagem de cada vez, uma pessoa/conversa por vez. Confirmar a entrega de volta ao Marcus aqui no chat 1:1.
