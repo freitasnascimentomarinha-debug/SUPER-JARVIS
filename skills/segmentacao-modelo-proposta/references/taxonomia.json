@@ -1,0 +1,216 @@
+{
+  "_comentario": "Ordem IMPORTA: a primeira categoria cujo padrao casar vence. Categorias especificas (motor, bomba) vem antes das genericas (fixadores, vedacao). 'inc' casa contra o ITEM NAME (FIIG/INC, ingles). 'pt' casa contra a NOMENCLATURA em portugues. 'fsc' lista as Federal Supply Classes equivalentes, para uso futuro quando o NSN de 13 digitos estiver disponivel.",
+  "categorias": [
+    {
+      "id": "MOTOR",
+      "nome": "COMPONENTES DE MOTOR E PROPULSAO",
+      "cor": "C00000",
+      "fsc": [
+        "2815",
+        "2910",
+        "2920",
+        "2930",
+        "2940",
+        "2990",
+        "3010"
+      ],
+      "inc": "ENGINE|PISTON|CRANKSHAFT|CAMSHAFT|CYLINDER HEAD|CYLINDER SLEEVE|CONNECTING ROD|ROCKER ARM|TAPPET|PUSH ROD|FLYWHEEL|TURBO ?SUPERCHARGER|INJECTOR|NOZZLE,? ?FUEL|VALVE STEM|BLOWBY|MANIFOLD",
+      "pt": "MOTOR|PISTAO|PIST[ÃA]O|VIRABREQUIM|CAMISA DE CILINDRO|CABECOTE|CABE[ÇC]OTE|BIELA|BALANCIM|TUCHO|VOLANTE DO MOTOR|TURBO|INJETOR|BICO INJETOR|COLETOR"
+    },
+    {
+      "id": "BOMBAS",
+      "nome": "BOMBAS, COMPRESSORES E COMPONENTES",
+      "cor": "833C00",
+      "fsc": [
+        "4310",
+        "4320"
+      ],
+      "inc": "PUMP|IMPELLER|COMPRESSOR",
+      "pt": "BOMBA|ROTOR DE BOMBA|COMPRESSOR|IMPELIDOR"
+    },
+    {
+      "id": "VALVULAS",
+      "nome": "VALVULAS E ACESSORIOS",
+      "cor": "1F6F8B",
+      "fsc": [
+        "4810",
+        "4820"
+      ],
+      "inc": "VALVE|COCK|OBTURATOR|SEAT,VALVE",
+      "pt": "VALVULA|V[ÁA]LVULA|REGISTRO|TORNEIRA|OPERCULE|CLAPET|CAIXA VALVULA"
+    },
+    {
+      "id": "FILTROS",
+      "nome": "FILTROS E ELEMENTOS FILTRANTES",
+      "cor": "2E7D32",
+      "fsc": [
+        "2940",
+        "4330"
+      ],
+      "inc": "FILTER|STRAINER",
+      "pt": "FILTRO|ELEMENTO FILTR|ELEMENTO DE FILTRO|CRIVO"
+    },
+    {
+      "id": "ROLAMENTOS",
+      "nome": "ROLAMENTOS, BUCHAS E MANCAIS",
+      "cor": "4527A0",
+      "fsc": [
+        "3110",
+        "3120",
+        "3130"
+      ],
+      "inc": "BEARING|BUSHING|BALL,BEARING|ROLLER,BEARING",
+      "pt": "ROLAMENTO|BUCHA|CASQUILHO|MANCAL|BRONZINA"
+    },
+    {
+      "id": "TRANSMISSAO",
+      "nome": "TRANSMISSAO MECANICA (ENGRENAGENS, CORREIAS, EIXOS)",
+      "cor": "6A1B9A",
+      "fsc": [
+        "3010",
+        "3020",
+        "3040"
+      ],
+      "inc": "GEAR|PULLEY|BELT|SPROCKET|SHAFT,|COUPLING,SHAFT|GEAR RACK",
+      "pt": "ENGRENAGEM|POLIA|CORREIA|EIXO|CREMALHEIRA|ACOPLAMENTO"
+    },
+    {
+      "id": "TUBULACAO",
+      "nome": "TUBULACAO, CONEXOES E MANGUEIRAS",
+      "cor": "0277BD",
+      "fsc": [
+        "4710",
+        "4720",
+        "4730"
+      ],
+      "inc": "TUBE|TUBING|HOSE|ELBOW|UNION|ADAPTER|NIPPLE|FITTING|FLANGE|PIPE|CONNECTOR,MULTIPLE,FLUID|FILLER NECK|CAP,FILLER",
+      "pt": "TUBO|MANGUEIRA|CONEX[ÃA]O|COTOVELO|UNI[ÃA]O|NIPLE|FLANGE|CURVA|BOCAL DE ENCHIMENTO"
+    },
+    {
+      "id": "VEDACAO",
+      "nome": "VEDACAO, JUNTAS E RETENTORES",
+      "cor": "F9A825",
+      "fsc": [
+        "5330",
+        "5331"
+      ],
+      "inc": "O-RING|GASKET|PACKING|SEAL|RETAINER,SEAL|RETAINER SLEEVE,SEAL|WASHER,SEAL|DEFLECTOR,DIRT AND LIQUID",
+      "pt": "JUNTA|ANEL O|O.?RING|GAXETA|RETENTOR|VEDA|SELO|ARRUELA VEDACAO|ARRUELA DE VEDA"
+    },
+    {
+      "id": "FIXADORES",
+      "nome": "FIXADORES (PARAFUSOS, PORCAS, ARRUELAS, PINOS)",
+      "cor": "455A64",
+      "fsc": [
+        "5305",
+        "5306",
+        "5307",
+        "5310",
+        "5315",
+        "5320",
+        "5325",
+        "5340"
+      ],
+      "inc": "SCREW|BOLT|NUT,|STUD|WASHER|PIN,|RIVET|CLAMP|CLIP|STRAP|KEY,|ROD,CONTINUOUS THREAD|PLUG,MACHINE THREAD|PLUG,EXPANSION|SHIELD,EXPANSION",
+      "pt": "PARAFUSO|PORCA|ARRUELA|PINO|ESTOJO|REBITE|BRACADEIRA|BRA[ÇC]ADEIRA|PRESILHA|CHAVETA|BUJAO|BUJ[ÃA]O|GRAMPO|WASHER"
+    },
+    {
+      "id": "MOLAS",
+      "nome": "MOLAS E AMORTECEDORES",
+      "cor": "AD1457",
+      "fsc": [
+        "5360",
+        "5365"
+      ],
+      "inc": "SPRING|DAMPER",
+      "pt": "MOLA|AMORTECEDOR|RESSORT"
+    },
+    {
+      "id": "CALCOS",
+      "nome": "CALCOS, ESPACADORES E ANEIS DE APOIO",
+      "cor": "795548",
+      "fsc": [
+        "5365"
+      ],
+      "inc": "SHIM|SPACER|RING|RETAINER|LOCK,VALVE|SLEEVE",
+      "pt": "CALCO|CAL[ÇC]O|ESPACADOR|ESPA[ÇC]ADOR|ANEL|LUVA|SHIM|PEALABLE"
+    },
+    {
+      "id": "ELETRICO",
+      "nome": "ELETRICOS E ELETRONICOS",
+      "cor": "EF6C00",
+      "fsc": [
+        "5905",
+        "5910",
+        "5920",
+        "5930",
+        "5935",
+        "5945",
+        "5961",
+        "6105",
+        "6110",
+        "6115",
+        "6117",
+        "6135",
+        "6140"
+      ],
+      "inc": "CIRCUIT CARD|TERMINAL BOARD|FUSE|BATTERY|CONTACTOR|CONTACT ASSEMBLY|SWITCH|POWER SUPPLY|GENERATOR|RELAY|CABLE|CONNECTOR,RECEPTACLE|LAMP|MOTOR,ALTERNATING|MOTOR,DIRECT",
+      "pt": "REL[ÊE]|RELE|FUSIVEL|FUS[ÍI]VEL|BATERIA|CHAVE PRESSAO|PRESSOSTATO|CONTATOR|DISJUNTOR|CABO ELETRICO|REGULADOR AUTOMATICO DE TENSAO|REGULADOR AUTOM[ÁA]TICO|DETETOR|DETECTOR|SENSOR|FONTE DE ALIMENTACAO|PLACA ELETRONICA"
+    },
+    {
+      "id": "INSTRUMENTACAO",
+      "nome": "INSTRUMENTACAO E MEDICAO",
+      "cor": "00838F",
+      "fsc": [
+        "6620",
+        "6680",
+        "6685"
+      ],
+      "inc": "GAGE|GAUGE|INDICATOR|THERMOMETER|METER,|TRANSDUCER|SENSOR",
+      "pt": "MANOMETRO|MAN[ÔO]METRO|TERMOMETRO|TERM[ÔO]METRO|INDICADOR|VISOR|MEDIDOR"
+    },
+    {
+      "id": "QUIMICOS",
+      "nome": "OLEOS, LUBRIFICANTES, TINTAS E QUIMICOS",
+      "cor": "9E9D24",
+      "fsc": [
+        "6810",
+        "6850",
+        "8010",
+        "8030",
+        "8040",
+        "9150",
+        "9160"
+      ],
+      "inc": "OIL|LUBRICAT|GREASE|PAINT|SEALING COMPOUND|ADHESIVE|COOLANT|SOLVENT",
+      "pt": "OLEO|[ÓO]LEO|LUBRIFICANTE|GRAXA|TINTA|PRIMER|VERNIZ|ADESIVO|SELANTE|SOLVENTE|DESENGRAXANTE|FLUIDO"
+    },
+    {
+      "id": "ANODOS",
+      "nome": "ANODOS E PROTECAO ANTICORROSIVA",
+      "cor": "37474F",
+      "fsc": [
+        "4730",
+        "5340"
+      ],
+      "inc": "ANODE",
+      "pt": "ANODO|[ÂA]NODO|[ÂA]NODO DE SACRIFICIO"
+    },
+    {
+      "id": "KITS",
+      "nome": "KITS E CONJUNTOS DE REPARO",
+      "cor": "5D4037",
+      "fsc": [
+        "2990",
+        "4320"
+      ],
+      "inc": "KIT|ASSORTMENT|SET|ASSEMBLY",
+      "pt": "KIT|CONJUNTO|JOGO|SORTIMENTO"
+    }
+  ],
+  "categoria_residual": {
+    "id": "REVISAR",
+    "nome": "NAO CLASSIFICADO - REVISAR",
+    "cor": "9E9E9E"
+  }
+}

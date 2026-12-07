@@ -1,0 +1,30 @@
+[
+  {"type": "title", "text": "RELATÓRIO GERENCIAL DA PESQUISA DE PREÇOS",
+   "subtitle": "Processo PE-00000/AAAA — Aquisição de materiais (exemplo fictício)",
+   "org": "Órgão fictício — Divisão de Compras (exemplo)"},
+
+  {"type": "h1", "text": "1. Identificação do Processo"},
+  {"type": "table", "headers": ["Campo", "Informação"], "widths": [3200, 6300], "rows": [
+    ["Processo", "PE-00000/AAAA"],
+    ["Objeto", "Aquisição de materiais (exemplo fictício)"],
+    ["Total de itens no processo (tabela mestre)", "120"],
+    ["E-mails processados no lote analisado", "8"]
+  ]},
+
+  {"type": "h1", "text": "6. Cobertura de Itens do Processo"},
+  {"type": "table", "headers": ["Faixa de Cobertura", "Quantidade de Itens", "% do Processo (120 itens)"],
+   "widths": [3500, 3000, 3000], "rows": [
+    ["0 orçamentos", "96", "80,0%"],
+    ["1 orçamento", "20", "16,7%"],
+    ["2 orçamentos", "4", "3,3%"],
+    ["3 ou mais orçamentos", "0", "0,0%"]
+  ]},
+  {"type": "p", "text": "Apenas 24 dos 120 itens do processo (20,0%) receberam ao menos um orçamento."},
+
+  {"type": "bullets", "items": [
+    "Taxa de resposta: 6 fornecedores retornaram alguma manifestação sobre 8 e-mails processados.",
+    "Concentração de fornecimento: o Fornecedor A concentra 60,0% dos itens orçados."
+  ]},
+
+  {"type": "p", "text": "Relatório gerado automaticamente. Este é um exemplo fictício e reduzido do modelo de relatório.", "italics": true, "size": 16, "color": "999999"}
+]
