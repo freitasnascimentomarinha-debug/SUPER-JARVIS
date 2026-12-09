@@ -1,0 +1,14 @@
+# SkillSpector baseline — findings listed here are suppressed on future scans.
+# Edit 'reason' fields and add glob 'rules' as needed. See docs/SUPPRESSION.md.
+version: 2
+scanner_version: 2.13.8
+rules: []
+fingerprints:
+- hash: sha256:648d9e50dc98d5b6e3551ea93f72d1ba953e192e545451307d9a54034b09dd63
+  rule_id: AST4
+  file: scripts/budget-guard.py
+  reason: "budget-guard.py executa o comando de alerta configurado pelo usuário (ex.: enviar notificação ao agente principal) via subprocess — é a função da skill; o comando vem de variável de ambiente documentada (BUDGET_GUARD_ALERT_COMMAND)."
+- hash: sha256:08dc3e3be828add77cb3fbea5633bb0054d538ca537b590ed35bd486dc35f087
+  rule_id: AST4
+  file: scripts/budget-guard.py
+  reason: "budget-guard.py executa o comando de alerta configurado pelo usuário (ex.: enviar notificação ao agente principal) via subprocess — é a função da skill; o comando vem de variável de ambiente documentada (BUDGET_GUARD_ALERT_COMMAND)."

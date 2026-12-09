@@ -1,0 +1,14 @@
+# SkillSpector baseline — findings listed here are suppressed on future scans.
+# Edit 'reason' fields and add glob 'rules' as needed. See docs/SUPPRESSION.md.
+version: 2
+scanner_version: 2.13.8
+rules: []
+fingerprints:
+- hash: sha256:e8eef50ba26af5d9f3ea60cf5a4cb8fad69206b602863e2849020e9a5c678d97
+  rule_id: TT2
+  file: scripts/format_note.py
+  reason: "Os caminhos de saída vêm de variáveis de ambiente documentadas (NOTE_FORMATTER_OUT_DIR / NOTE_FORMATTER_IN_DIR, padrão ~/obsidian-staging e ~/outbox) — são diretórios configuráveis do usuário, não entrada externa nem credencial."
+- hash: sha256:82ea2258cc6fc72e8ad4e4681ddbe5cee7ac235d558cdd92b0955e60daf9a863
+  rule_id: TT2
+  file: scripts/format_note.py
+  reason: "Os caminhos de saída vêm de variáveis de ambiente documentadas (NOTE_FORMATTER_OUT_DIR / NOTE_FORMATTER_IN_DIR, padrão ~/obsidian-staging e ~/outbox) — são diretórios configuráveis do usuário, não entrada externa nem credencial."

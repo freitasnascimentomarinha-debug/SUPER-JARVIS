@@ -1,0 +1,46 @@
+# SkillSpector baseline — findings listed here are suppressed on future scans.
+# Edit 'reason' fields and add glob 'rules' as needed. See docs/SUPPRESSION.md.
+version: 2
+scanner_version: 2.13.8
+rules: []
+fingerprints:
+- hash: sha256:b023c500b962b512a4d933e57306359d82820ae9df1d5b68bd6fcfb32dcd8c15
+  rule_id: AST4
+  file: scripts/inventory.py
+  reason: "inventory.py executa SSH para listar as skills do agente remoto — é a função da skill. Host, chave e diretório vêm de variáveis de ambiente documentadas."
+- hash: sha256:256fa6fad6e0387f640588fff4c7fd066b55c617786d064b3925253495249c51
+  rule_id: AST4
+  file: scripts/inventory.py
+  reason: "inventory.py executa SSH para listar as skills do agente remoto — é a função da skill. Host, chave e diretório vêm de variáveis de ambiente documentadas."
+- hash: sha256:493604d20a733d4a1afa7c40984cd587debcc1dc47c565f7a673b7ed6ae401e9
+  rule_id: TT2
+  file: scripts/inventory.py
+  reason: "O comando SSH é montado a partir de variáveis de ambiente documentadas (CROSS_REGISTRY_SSH_*), configuradas pelo usuário — não há entrada externa nem credencial no fluxo."
+- hash: sha256:621ffc185837136ef97509068ae5d1496057c69a0cd04c981e522614e31099cb
+  rule_id: TT2
+  file: scripts/inventory.py
+  reason: "O comando SSH é montado a partir de variáveis de ambiente documentadas (CROSS_REGISTRY_SSH_*), configuradas pelo usuário — não há entrada externa nem credencial no fluxo."
+- hash: sha256:6ed4e5751545cc3748474195dd35b754555aacfe8097e3a044d84ab12245c5b3
+  rule_id: AS1
+  file: SKILL.md
+  reason: "Função central da skill: inventariar skills instaladas nos agentes. Só lê nomes de SKILL.md — nunca lê credenciais, chaves ou configurações de conta."
+- hash: sha256:7ab2d084638f7ec0d89fb5b3a9eba380d5b27de6e02d363cb3bf0ce9883f1064
+  rule_id: AS3
+  file: SKILL.md
+  reason: "Função central da skill: enumerar as skills instaladas para detectar duplicatas e lacunas. Não executa nem modifica nenhuma skill."
+- hash: sha256:d124065fcdcf4e8601bb6e046da7cb439d32c3581387bc86925e1c9d2f442564
+  rule_id: AS1
+  file: references/sources.md
+  reason: "Função central da skill: os diretórios de skills dos agentes são as fontes do inventário (ver SKILL.md). Só nomes de SKILL.md são lidos."
+- hash: sha256:ac848619344d3449ccad80c0289b4654785a72bd066ec30e55b23bf02042325b
+  rule_id: AS1
+  file: references/sources.md
+  reason: "Função central da skill: os diretórios de skills dos agentes são as fontes do inventário (ver SKILL.md). Só nomes de SKILL.md são lidos."
+- hash: sha256:a96618fc5391105babfd1629672e692d186474b6cadcb85b876a5ebbea295f95
+  rule_id: AS3
+  file: references/sources.md
+  reason: "Função central da skill: a enumeração das skills é o insumo do relatório de duplicatas e lacunas."
+- hash: sha256:e560f7869e58a1ec62d76eb6c7148df66ca9b55cbd4f3e7ac3308bb652ab9034
+  rule_id: AS3
+  file: references/sources.md
+  reason: "Função central da skill: a enumeração das skills é o insumo do relatório de duplicatas e lacunas."

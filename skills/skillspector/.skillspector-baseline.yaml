@@ -1,0 +1,46 @@
+# SkillSpector baseline — findings listed here are suppressed on future scans.
+# Edit 'reason' fields and add glob 'rules' as needed. See docs/SUPPRESSION.md.
+version: 2
+scanner_version: 2.13.8
+rules: []
+fingerprints:
+- hash: sha256:b3da0efbf58c474ee0eb82cfee00d9f66a1a004bcd7fb69946102b6363200b57
+  rule_id: AST4
+  file: scripts/gate-install.py
+  reason: "gate-install.py executa o binário do SkillSpector via subprocess — é a função da skill (wrapper do scanner). O binário é configurável via SKILLSPECTOR_BIN (padrão: skillspector no PATH)."
+- hash: sha256:975f922b3e53f50ee85d31cd518992eb7aaf3e825e245e0f9dc16a4faf4b66ea
+  rule_id: TT2
+  file: scripts/gate-install.py
+  reason: "O caminho do binário vem de variável de ambiente documentada (SKILLSPECTOR_BIN) e só é usado para executar o scanner — não há entrada do usuário nem credencial no fluxo."
+- hash: sha256:8f2efbf86f5f94e7e2b64bc31d72a2f2fda95266f9477ac7065792df2c656ed4
+  rule_id: EA1
+  file: references/categorias.md
+  reason: "Falso positivo de documentação: categorias.md DESCREVE o padrão EA1 (tabela de referência), não concede acesso a ferramentas."
+- hash: sha256:c63e275113460089aced399579903768bbc01fec9c172000d9040eb17b16a924
+  rule_id: PE2
+  file: references/instalacao-agente-leve.md
+  reason: "Documentação: 'sudo apt install' é uma das duas opções documentadas para instalar o pip na VM; o script de instalação não executa sudo."
+- hash: sha256:31ab186fae0e639a347c98b1bfa3eb567a7113efaeb44968ec676db5a2a24a86
+  rule_id: PE2
+  file: scripts/install-skillspector.sh
+  reason: "Comentário no script explicando que a VM NÃO tem sudo; o script não executa sudo."
+- hash: sha256:86d0cfbb2a63f748444859ee56576c5c9c46622de1731066afaa216451bdec08
+  rule_id: SC2
+  file: SKILL.md
+  reason: "Exemplo de documentação: o trecho mostra o comando de baseline do próprio SkillSpector; não é execução de código remoto."
+- hash: sha256:0add8731437f529fc48aba92763cfd766c7a4dfcd00c3bba0f111c77f5ae5c94
+  rule_id: SC2
+  file: SKILL.md
+  reason: "Exemplo de documentação: o trecho mostra o comando de baseline do próprio SkillSpector; não é execução de código remoto."
+- hash: sha256:774bc603141af12c4bc099edf96ac94a617dfceeb1eabf8c763dce8bc70b873b
+  rule_id: SC2
+  file: references/categorias.md
+  reason: "Falso positivo de documentação: categorias.md DESCREVE o padrão SC2 (tabela de referência)."
+- hash: sha256:bd13bfd28f9f5c3e8549e29dd68dd2ff9e640620939d87bf9ec7ecb74bac5dbf
+  rule_id: SC2
+  file: references/interpretar-score.md
+  reason: "Exemplo de documentação: o trecho mostra o fluxo de baseline do próprio SkillSpector."
+- hash: sha256:7b32fd74873c65e5cc2a9c049387d28f079bb7cf53cffffed6e48dc27fb14e8b
+  rule_id: TM1
+  file: scripts/install-skillspector.sh
+  reason: "O script baixa o get-pip.py oficial da PyPA (bootstrap.pypa.io) via curl e o executa — é o bootstrap oficial e documentado do pip; o arquivo é removido logo após (rm -f)."

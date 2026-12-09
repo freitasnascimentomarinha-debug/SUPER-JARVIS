@@ -1,0 +1,139 @@
+{
+  "_comentario": "Casos do USUÁRIO para detecção de lacunas (lido por scripts/inventory.py via --cases). Substitua estes EXEMPLOS pelos seus casos reais: cada caso tem uma área, um nome e palavras-chave (o script testa as palavras-chave contra os nomes das skills, em minúsculo). O campo opcional 'parcial' marca um caso que tem cobertura genérica mas falta o fluxo específico do usuário.",
+  "cases": [
+    {
+      "area": "Trabalho",
+      "caso": "Leitura e estudo do boletim oficial",
+      "keywords": [
+        "boletim",
+        "estudo-boletim"
+      ]
+    },
+    {
+      "area": "Trabalho",
+      "caso": "E-mail de trabalho",
+      "keywords": [
+        "email-trabalho"
+      ]
+    },
+    {
+      "area": "Trabalho",
+      "caso": "Minutas e documentos oficiais",
+      "keywords": [
+        "minuta"
+      ]
+    },
+    {
+      "area": "Trabalho",
+      "caso": "Consolidar metas e recursos por unidade",
+      "keywords": [
+        "consolidarmetas"
+      ]
+    },
+    {
+      "area": "Trabalho",
+      "caso": "Gestão de estagiários",
+      "keywords": [
+        "estagio",
+        "estagiario"
+      ]
+    },
+    {
+      "area": "Trabalho",
+      "caso": "Escala de plantão e fainas",
+      "keywords": [
+        "escala",
+        "plantao",
+        "faina"
+      ]
+    },
+    {
+      "area": "Casa",
+      "caso": "Manutenção e laudos do condomínio",
+      "keywords": [
+        "condominio",
+        "sindico",
+        "vazamento",
+        "laudo"
+      ]
+    },
+    {
+      "area": "Casa",
+      "caso": "Comunicação e cobrança com moradores",
+      "keywords": [
+        "morador",
+        "assembleia"
+      ]
+    },
+    {
+      "area": "Casa",
+      "caso": "Atas e registros do condomínio",
+      "keywords": [
+        "ata-condominio"
+      ]
+    },
+    {
+      "area": "Comunidade",
+      "caso": "Material de estudo (EBD/aulas)",
+      "keywords": [
+        "ebd",
+        "aula"
+      ]
+    },
+    {
+      "area": "Comunidade",
+      "caso": "Vídeo narrado para estudo",
+      "keywords": [
+        "video-ebd",
+        "video-estudo"
+      ]
+    },
+    {
+      "area": "Comunidade",
+      "caso": "Identidade visual da comunidade",
+      "keywords": [
+        "identidade-visual"
+      ]
+    },
+    {
+      "area": "Comunidade",
+      "caso": "Boletins da comunidade",
+      "keywords": [
+        "boletim"
+      ]
+    },
+    {
+      "area": "Comunidade",
+      "caso": "Cultos e eventos",
+      "keywords": [
+        "culto",
+        "batismo",
+        "evento"
+      ]
+    },
+    {
+      "area": "Família",
+      "caso": "Finanças da família (planilha, dívidas, reserva)",
+      "keywords": [
+        "financa",
+        "financas"
+      ]
+    },
+    {
+      "area": "Família",
+      "caso": "Cartões de aniversário",
+      "keywords": [
+        "aniversario",
+        "cartao-aniversario"
+      ]
+    },
+    {
+      "area": "Família",
+      "caso": "Vídeo de apresentação para a família",
+      "keywords": [
+        "video-familia"
+      ],
+      "parcial": "sem skill com esse fluxo; skills genéricas de vídeo existem"
+    }
+  ]
+}
