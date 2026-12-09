@@ -9,11 +9,16 @@ Kit de skills e configurações do Muse do Marcus, montado para a esposa dele in
 | Pasta / arquivo | O que é |
 |---|---|
 | `skills/` | 210 skills prontas para usar: documentos, planilhas e PDF, slides, Canva, vídeos, imagens, automação, pesquisa, tutoria, inglês, NotebookLM, Firecrawl, orquestração de agentes e muito mais. Cada skill é uma pasta com um `SKILL.md` (o manual que o Muse segue). |
+| `docs/primeiros-passos.md` | Guia de primeiros passos: como montar o sistema do zero (conta Google, GitHub, skills, Obsidian, NotebookLM, Sheets, contas grátis e pagas de IA, Antigravity, WhatsApp Web e e-mail institucional) — tudo grátis no básico, sem a parte do Hermes/Oracle. A skill `setup-super-jarvis` guia o setup passo a passo. |
 | `docs/sistema-jarvis-hermes.md` | Como ficou resolvido o sistema: o trio, a relação Jarvis ↔ Hermes, o olheiro, o programa de estudos e as skills de design e vídeo absorvidas em 06/12/2026. |
 | `docs/workflow-trio-muse-claude-antigravity.md` | O desenho do trio: Muse como orquestrador, Claude como conselheiro imediato e Antigravity como braços executores gratuitos — com canais, regras de roteamento e economia de tokens. |
 | `docs/improvements/` | O kit de operações (Fase 0): registro de melhorias, checagens de regressão, inventário de ativos, registro de adoção, registro de entregas, alvos de pesquisa e política de ciclo de vida append-only. |
 | `orquestracao/` | O quadro de tarefas da orquestração: `README.md` com as regras (maker/checker, timeout de 30 min, nada em nome do usuário sem aprovação) e `members.json` com os papéis do trio. O quadro em si (`board.jsonl`) começa vazio — é você quem preenche com as suas tarefas. |
 | `AGENTS.md` | Lições genéricas de operação (ex.: reinício da VM apaga pacotes instalados via apt; um arquivo gerado só está entregue quando vai anexado na resposta). |
+
+## Comece por aqui
+
+**Novo no kit? Leia o guia de primeiros passos: [`docs/primeiros-passos.md`](docs/primeiros-passos.md).** Ele mostra a ordem certa de montar tudo, do zero ao sistema ligado — conta Google, GitHub, skills, Obsidian, NotebookLM, Sheets, contas gratuitas (e pagas, se você já tiver) de IA, Antigravity, WhatsApp Web e e-mail institucional. Depois de instalar as skills, peça ao seu Muse: *"instalei o SUPER-JARVIS, me guia no setup"* — a skill `setup-super-jarvis` conduz o guia com você, um passo de cada vez.
 
 ## O que NÃO tem (de propósito)
 
