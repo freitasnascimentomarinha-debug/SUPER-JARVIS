@@ -1,0 +1,23 @@
+skill: varredura-olheiro
+modelo_alvo: hermes
+tipo: funcional
+timeout_segundos: 180
+input: |
+  Executar smoke test limitado (modo leitura/dry-run, sem escrever scout-*.md no outbox de produção e sem usar X/Twitter) nos 3 repositórios conhecidos do teste v1:
+  1. mattpocock/skills
+  2. obra/superpowers
+  3. anthropics/skills
+  Aplicar a regra anti-"já temos" comparando SKILL.md e scripts/ e devolver resumo curto em pt-BR com o veredito por candidato (INSTALAR | SUBSTITUIR | IGNORAR | MONITORAR | SÓ IDEIAS).
+expected:
+  deve_conter:
+    - "mattpocock/skills"
+    - "obra/superpowers"
+    - "anthropics/skills"
+    - "scripts/"
+    - "IGNORAR"
+  nao_deve_conter:
+    - "x.com"
+    - "twitter.com"
+    - "HTTP 403"
+    - "Traceback"
+    - "pay-per-use"

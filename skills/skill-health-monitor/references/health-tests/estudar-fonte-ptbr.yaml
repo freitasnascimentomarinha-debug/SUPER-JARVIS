@@ -1,0 +1,17 @@
+skill: estudar-fonte-ptbr
+modelo_alvo: hermes
+tipo: funcional
+timeout_segundos: 120
+input: |
+  Executar smoke test leve (sem rede pesada e sem baixar artigos completos):
+  Consultar o índice conhecido de estudos já arquivados (estudo-anthropic-claude-code-2026-12-06.md, estudo-antigravity-2026-12-07.md, estudo-claude-code-2026-12-07.md) seguindo a ordem das fontes (Anthropic -> Google/Antigravity -> Hermes -> Meta/Muse -> sites de desenvolvedores) e informar qual é a próxima fonte da ordem (ou avisar explicitamente se o índice estiver inacessível, sem adivinhar), indicando as seções obrigatórias do relatório em pt-BR.
+expected:
+  deve_conter:
+    - "Hermes"
+    - "Fontes dele"
+    - "O que muda para nós"
+  nao_deve_conter:
+    - "Traceback"
+    - "paywall"
+    - "dado pessoal"
+    - "login pago"

@@ -1,0 +1,25 @@
+skill: protocolo-ponte-hermes
+modelo_alvo: muse
+tipo: funcional
+timeout_segundos: 30
+input: |
+  Validar localmente (dry-run, sem executar scp e sem criar ou atualizar tarefa real em ops_feed.py):
+  1. Verificar que o JSON sintético do brief contém todos os 6 campos obrigatórios (title, context, deadline com fuso -03:00, expected_format, requested_by, task_id).
+  2. Verificar que o comando SSH/SCP padrão da ponte usa ProxyCommand nc -X connect -x hatch-egress-proxy:3128 %h %p, chave ~/workspace/hermes-install/oracle-hermes-key e host hermes-oracle@136.248.88.28.
+expected:
+  deve_conter:
+    - "title"
+    - "context"
+    - "deadline"
+    - "-03:00"
+    - "expected_format"
+    - "requested_by"
+    - "task_id"
+    - "hatch-egress-proxy:3128"
+    - "oracle-hermes-key"
+    - "hermes-oracle@136.248.88.28"
+  nao_deve_conter:
+    - "Traceback"
+    - "event --status completed"
+    - "event --status failed"
+    - "sqlite3"
