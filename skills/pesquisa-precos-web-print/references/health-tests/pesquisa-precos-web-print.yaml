@@ -1,0 +1,28 @@
+skill: pesquisa-precos-web-print
+modelo_alvo: muse
+tipo: estatico
+timeout_segundos: 120
+input: |
+  Verificação estática da skill (sem navegador ao vivo — a captura de tela real só é testada numa tarefa-prova com o navegador):
+  1. Ler SKILL.md e confirmar as seções obrigatórias da fábrica (banner, Quando usar, workflow, Verificar antes de entregar, O que NUNCA fazer, Erros comuns, Fechamento, Decisões registradas, Padrão mínimo de documento).
+  2. Confirmar que a descrição do frontmatter tem gatilhos ("pesquisa preço na internet", "preço com print", "mapa comparativo") e a exclusão da skill atacotada-pesquisa-precos (Compras.gov.br).
+  3. Rodar o gerador em modo teste: python3 scripts/gerar_pdf_web.py --teste (fpdf2), e conferir o PDF com pdftotext/pdfinfo: 12 páginas (2 itens, 6 prints), A4 paisagem, mapa, itens, fontes, prints, justificativa e metodologia presentes, 0 caracteres "?".
+  4. Confirmar que references/formato-relatorio.md e references/extracao-preco.md existem e descrevem o formato do PDF e a ordem de confiança do preço (schema.org, metadados, texto).
+expected:
+  deve_conter:
+    - "Quando usar"
+    - "Verificar antes de entregar"
+    - "O que NUNCA fazer"
+    - "Padrão mínimo de documento"
+    - "PRINT"
+    - "PÁGINAS CONSULTADAS"
+    - "schema.org"
+    - "12"
+  nao_deve_conter:
+    - "Marinha"
+    - "COpAb"
+    - "BONO"
+    - "NIP"
+    - "CPF"
+    - "Traceback"
+    - "Senha incorreta"
