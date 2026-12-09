@@ -5,7 +5,7 @@ description: "Pesquisa preços de produtos na internet com prova por captura de 
 
 # Pesquisa de Preços na Web com Print
 
-> **v1.0 — rascunho em 09/12/2026.** Não instalada, não publicada. Criada a pedido do Marcus: ele dá uma lista de itens e o Muse pesquisa cada um no Google, entra nas lojas, tira print da página como prova do preço, monta o mapa comparativo e fecha tudo num relatório em PDF. Método baseado na aba Web Scraping do AtaCotada (repositório público de pesquisa de preços), adaptado para o jeito do Muse: em vez de um robô que lê HTML, o Muse usa o próprio navegador — pesquisa, abre a página, lê o preço como ele aparece na tela e captura a imagem. **Privacidade:** skill genérica/sanitizável — zero nomes de órgãos, pessoas, credenciais ou dados privados.
+> **v1.1 — atualizado em 09/12/2026.** Memória de lojas (`memoria-lojas.json`) + regra de reposição: depois de descartar um preço, tentar até 5 lojas a mais antes de declarar o item insuficiente. Criada a pedido do Marcus: ele dá uma lista de itens e o Muse pesquisa cada um no Google, entra nas lojas, tira print da página como prova do preço, monta o mapa comparativo e fecha tudo num relatório em PDF. Método baseado na aba Web Scraping do AtaCotada (repositório público de pesquisa de preços), adaptado para o jeito do Muse: em vez de um robô que lê HTML, o Muse usa o próprio navegador — pesquisa, abre a página, lê o preço como ele aparece na tela e captura a imagem. **Privacidade:** skill genérica/sanitizável — zero nomes de órgãos, pessoas, credenciais ou dados privados. A memória de lojas é dado do usuário e não vai para o repositório público.
 
 ## Quando usar (e quando NÃO usar)
 
@@ -33,7 +33,9 @@ Peça (ou confirme) antes de começar:
 
 Se a lista vier incompleta (só "caneta"), pergunte o complemento antes de pesquisar — descrição vaga gera preço de produto errado. Não invente a especificação.
 
-### Passo 1 — Pesquisar cada item no Google (navegador)
+### Passo 1 — Consultar a memória de lojas e pesquisar cada item no Google (navegador)
+
+**Antes de pesquisar, leia a memória de lojas** (`~/workspace/pesquisa-precos-web-print/memoria-lojas.json`, detalhe em `references/memoria-lojas.md`). Para cada item, identifique a natureza dele (ex.: fita isolante → "material elétrico"; caneta e papel → "material de escritório" / "papelaria") e **comece pelas lojas que já deram preço para itens da mesma natureza** — elas são as primeiras a visitar. Depois, tente lojas que funcionaram em outras naturezas e, por último, lojas novas. Lojas com falha recente (captcha, login, erro) ficam no fim da fila. Com o tempo, a pesquisa fica mais rápida: a memória ordena a tentativa.
 
 Para cada item, faça a busca no navegador (Google) com a descrição do item + palavras de compra ("comprar", "preço", "loja"). Ex.: `fita isolante elétrica 19mm x 20m comprar preço`.
 
@@ -70,8 +72,9 @@ Para cada item, com todos os preços coletados:
 1. **Remova os outliers:** descarte preços inexequíveis ou extremos (abaixo de 30% ou acima de 300% da mediana) e os atípicos pelo intervalo interquartil (IQR). Anote quantos foram removidos e a faixa válida.
 2. **Selecione até 3 preços** (o padrão; no máximo 5 se o usuário pedir), priorizando **lojas distintas** e de modo que cada preço listado não se afaste mais que **30% da média** dos preços listados.
 3. Prefira preços da **mesma embalagem/medida** pedida. Preço de embalagem diferente só entra para completar, se faltar preço da embalagem igual — e o relatório avisa ("ATENÇÃO: preço(s) de embalagem diferente da pedida").
-4. **Preço de referência do item = média aritmética dos preços selecionados.** Calcule também mínimo, mediana, máximo, desvio padrão e CV.
-5. **Situação do item:** `ok` (3+ preços), `insuficiente` (1–2 preços — sinalizar para complementar com outras fontes, IN 65/2021 art. 5º), `sem páginas` (nenhuma página com preço) ou `sem preços` (preços sem conjunto coerente).
+4. **Regra de reposição (não desista no primeiro descarte):** se um preço for descartado (fora da faixa de ±30% ou embalagem diferente), **busque mais lojas para substituí-lo — até 5 lojas adicionais por preço descartado**, começando pelas lojas da memória que ainda não foram tentadas para esse item. Só depois de esgotar essas tentativas o item fica como `insuficiente`. Anote no relatório quantas lojas a mais foram tentadas.
+5. **Preço de referência do item = média aritmética dos preços selecionados.** Calcule também mínimo, mediana, máximo, desvio padrão e CV.
+6. **Situação do item:** `ok` (3+ preços), `insuficiente` (1–2 preços — sinalizar para complementar com outras fontes, IN 65/2021 art. 5º), `sem páginas` (nenhuma página com preço) ou `sem preços` (preços sem conjunto coerente).
 
 ### Passo 5 — Montar o mapa comparativo
 
@@ -88,9 +91,11 @@ Use o script `scripts/gerar_pdf_web.py` (fpdf2; `python3 scripts/gerar_pdf_web.p
 
 Os prints entram no PDF a partir dos arquivos de imagem salvos no Passo 2 (o script aceita caminho de arquivo ou bytes). Se algum preço do mapa ficar sem print (página que não permitiu captura), o relatório segue sem aquele print e anota a falta — nunca invente um print.
 
-### Passo 7 — Guardar o progresso (para retomar)
+### Passo 7 — Guardar o progresso (para retomar) e atualizar a memória de lojas
 
 Salve o andamento num arquivo JSON ao lado do trabalho (ex.: `pesquisa_web_checkpoint.json`): itens, os já feitos, resultados e prints. A cada item concluído, atualize o arquivo. Se a sessão cair no meio, retome do checkpoint em vez de recomeçar — não pesquise de novo o que já foi coletado (o preço muda com o tempo; refazer tudo invalida os prints já tirados).
+
+**Ao final da pesquisa, atualize a memória de lojas** (`~/workspace/pesquisa-precos-web-print/memoria-lojas.json`, formato em `references/memoria-lojas.md`): para cada loja visitada, some os preços encontrados e selecionados por categoria e as falhas (bloqueio, captcha, erro, login, sem produto), atualize a data do último sucesso e o motivo da última falha, e anote qualquer dica nova sobre a loja (ex.: onde fica o preço na página). A memória é o que faz a próxima pesquisa começar pelas lojas certas.
 
 ## Como escolher as lojas
 
@@ -98,7 +103,7 @@ Salve o andamento num arquivo JSON ao lado do trabalho (ex.: `pesquisa_web_check
 - **Evite:** marketplaces (Amazon, Mercado Livre, Shopee, AliExpress e similares) — a pesquisa usa só lojas de varejo que vendem direto; anúncios patrocinados que parecem loja mas são páginas de captura, lojas sem CNPJ/reputação identificável, preços muito abaixo do mercado (provável golpe, erro ou produto diferente), e páginas que só mostram o preço depois de cadastro.
 - **Variedade:** os 3 preços do item devem vir de **lojas distintas** — nunca 3 preços da mesma loja.
 - **Nacional:** para itens em pt-BR, prefira lojas brasileiras (.com.br) e preços em R$. Se só houver preço em moeda estrangeira, converta e anote a cotação e a data — nunca apresente valor em dólar como se fosse real.
-- **Aprenda com o uso:** anote quais lojas funcionaram bem (preço visível, página estável) e quais bloquearam ou esconderam o preço — na próxima pesquisa, comece pelas que funcionaram.
+- **Aprenda com o uso (memória de lojas):** a skill guarda em `~/workspace/pesquisa-precos-web-print/memoria-lojas.json` quais lojas já deram preço (e quais falharam) para cada natureza de item. Antes de pesquisar, comece pelas lojas que funcionaram para itens da mesma natureza — veja `references/memoria-lojas.md`. Depois de cada pesquisa, atualize a memória. Com o tempo, a pesquisa fica mais eficiente.
 
 ## Verificar antes de entregar
 
@@ -143,6 +148,8 @@ Ao entregar, responda em pt-BR, curto: quantos itens foram pesquisados, quantos 
 4. **09/12/2026 — Cabeçalho neutro no PDF.** O layout segue o do sistema (azul/dourado), mas sem marca de órgão — skill genérica para o repositório público.
 5. **09/12/2026 — Sem bloqueio forçado.** Site que bloqueia é registrado e pulado; não se insiste nem se burla bloqueio para extrair preço.
 6. **09/12/2026 — Validação do PDF com prints.** Gerador testado com imagens de exemplo: 12 páginas (2 itens, 6 prints), A4 paisagem, 0 caracteres "?" — mapa, itens, fontes, prints, justificativa e metodologia conferidos por texto e por imagem.
+7. **09/12/2026 — Regra de reposição.** Depois de descartar um preço (fora da faixa de ±30% ou embalagem diferente), tentar até 5 lojas a mais para substituí-lo antes de declarar o item insuficiente. O Marcus questionou: "qual é a regra para desistir depois que descartou um?" — não havia regra; esta é a regra. Teste de 09/12: fita e caneta ficaram com 2 preços porque o 3º estava fora da faixa e as demais lojas tentadas estavam bloqueadas/com erro/pedindo login.
+8. **09/12/2026 — Memória de lojas.** A skill guarda em `~/workspace/pesquisa-precos-web-print/memoria-lojas.json` quais lojas funcionaram (e falharam) por natureza de item, e começa a próxima pesquisa pelas lojas que já deram preço para itens da mesma natureza. Ideia do Marcus: "as lojas que obtiveram sucesso servem de referência para pesquisar outros itens da mesma natureza". A memória é dado do usuário e não vai para o repositório público. Semente inicial: teste de 09/12 (12 lojas; 4 com sucesso — Kalunga, Telhanorte, Casas Bahia, Americanas; 8 com falha).
 
 ## Padrão mínimo de documento (obrigatório)
 
