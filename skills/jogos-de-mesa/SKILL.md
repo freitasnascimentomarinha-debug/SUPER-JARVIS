@@ -3,12 +3,12 @@ name: jogos-de-mesa
 description: "Instala os três jogos de mesa — Xadrez, Dominó e Uno — como espaços de trabalho (apps fullstack) no Muse do usuário, sempre no modo só-contra-a-máquina: sem salas online, sem códigos de sala/mesa, sem chat, sem clãs e sem rankings de jogadores. Use quando o usuário pedir para instalar os três joguinhos (ou um deles) no Muse dele, ou quando ele copiar um repositório que traga esta skill e pedir para instalar os jogos."
 metadata:
   origin: jogos Xadrez, Dominó e Uno criados no Muse em 09-10/12/2026 e reformulados para só-contra-a-máquina em 10/12/2026
-  version: 1.0
+  version: 1.1
 ---
 
 # Jogos de Mesa — Xadrez, Dominó e Uno (só contra a máquina)
 
-> **v1.0 — criada em 10/12/2026. Cópia-mãe no Muse (`~/workspace/custom-skills/jogos-de-mesa/`).**
+> **v1.1 — criada em 10/12/2026; sons adicionados em 10/12/2026. Cópia-mãe no Muse (`~/workspace/custom-skills/jogos-de-mesa/`).**
 >
 > **REGRA DE OURO — SÓ CONTRA A MÁQUINA:** os três jogos são **exclusivamente** jogador contra a máquina. **Nunca** adicione: salas online, procurar jogador/matchmaking, código de sala/mesa, lista de salas/mesas abertas, chat dentro da partida, modo dois jogadores no mesmo aparelho, espectadores, clãs (criar/entrar/sair, placar de clã, exibição de clã) ou rankings de jogadores (Geral, Semanal, Diário/Hoje). Essas funções existiram nas primeiras versões e foram **removidas por decisão expressa** porque não há como jogar com outros jogadores: o app fullstack não tem link público e não há mecanismo verificado de compartilhar o espaço com outra pessoa. Estatísticas são **só contra a máquina**. Se o usuário pedir qualquer função multiplayer, explique que ela não existe nesta versão e não a implemente.
 >
@@ -68,6 +68,13 @@ Cada espaço é criado com `artifact.create_web_fullstack`, com o `verbatim_requ
 - **Não existe ranking de jogadores nem placar de clã.** A máquina não entra em ranking nenhum.
 - O histórico registra as partidas contra a máquina.
 
+### Sons (vale para os três)
+
+- Efeitos sonoros **sintetizados com Web Audio API** no próprio jogo — nenhum arquivo de áudio externo.
+- O som é "dispare e esqueça": nunca trava nem atrasa a jogada; só começa depois do primeiro toque/clique, como os navegadores exigem.
+- Botão de ligar/desligar o som visível no saguão e na tela da partida, com o estado salvo no aparelho (**ligado por padrão**).
+- Os sons valem para as jogadas da pessoa e das máquinas. Cada jogo tem sua lista de sons na própria especificação abaixo.
+
 ### Idioma e persistência
 
 - Interface em **pt-BR**.
@@ -99,6 +106,18 @@ Roque, en passant, promoção com escolha de peça, xeque-mate, afogamento, repe
 ### Ações da partida
 
 Desistir, oferta de empate, desfazer, virar o tabuleiro, revanche e histórico de partidas.
+
+### Sons
+
+- Peça movida: clique de madeira suave.
+- Captura: batida mais grave.
+- Xeque: alerta de dois bipes.
+- Xeque-mate com vitória: fanfarra.
+- Xeque-mate com derrota: tom grave descendente.
+- Empate/afogamento: dois tons neutros.
+- Tentativa de lance ilegal: zumbido curto.
+- Jogada da máquina: tique sutil.
+- Início da partida e revanche: sino breve.
 
 ### Apelido
 
@@ -150,6 +169,17 @@ Desistir, oferta de empate, desfazer, virar o tabuleiro, revanche e histórico d
 - Registro (log) num **cartão preto no rodapé** (não no topo). Narra cada lance em detalhe: compras com contagens de mão/monte, pedra jogada, ponta, número encaixado, pontas abertas, motivo do passe e pontos da mão.
 - Jogada automática por tempo vira um resumo em vermelho dizendo tudo o que o sistema fez (compras, pedra/ponta, abertura da mesa ou passe).
 
+### Sons
+
+- Pedra jogada (pessoa ou máquina): estalido "clack" de dominó.
+- Compra no monte: clique suave.
+- Passe: tom baixo e abafado.
+- Rodada vencida: sino.
+- Partida vencida: fanfarra.
+- Partida perdida: tom descendente.
+- Jogada automática por tempo esgotado: alerta distinto.
+- Mudança de vez: tique sutil.
+
 ### Apelido
 
 - O jogo abre com o apelido fixo já no campo, com **"Salvar apelido"** e **"Sortear outro apelido"**. Persiste após recarregar.
@@ -194,6 +224,19 @@ Desistir, oferta de empate, desfazer, virar o tabuleiro, revanche e histórico d
 
 - As cartas da mão encolhem conforme a quantidade, para nunca cobrir os botões de cor do coringa, o temporizador nem os segundos. Largura por quantidade (`handCardWidth`): até 7 cartas → 52 px; até 10 → 46 px; até 13 → 40 px; até 17 → 36 px; até 22 → 32 px; acima de 22 → 28 px. Com 15 cartas a mão cabe em duas fileiras, não três.
 - Monte de compra e carta do topo fixos em 62 px.
+
+### Sons
+
+- Carta jogada: estalo/assobio rápido.
+- Compra de carta: clique.
+- +2/+4: tom ascendente.
+- Pular vez: assobio.
+- Inverter sentido: dois tons.
+- Coringa com escolha de cor: sino.
+- "UNO!" quando alguém fica com uma carta: alerta.
+- Vitória: fanfarra.
+- Derrota: tom descendente.
+- Mudança de vez: tique sutil.
 - Vale para todos os modos, porque todos usam o mesmo componente de mão (`HandRow`).
 
 ### Apelido
@@ -245,6 +288,7 @@ Ao terminar a instalação, responda em pt-BR, curto, com: os três jogos instal
 2. **10/12/2026 — Tempo da máquina consome o tempo dela.** Correção do Marcus: "O tempo da máquina pensando come o tempo dela sim em todos os jogos. Mas o tempo dela pensar várias de 5 a 15 s é randômico". Vale para xadrez, dominó e Uno.
 3. **10/12/2026 — Apelido fixo salvo.** Sem apelido digitado, o sistema sorteia um apelido náutico fixo, salva no aparelho e reutiliza nas visitas seguintes, para estatísticas e histórico pertencerem à mesma pessoa. Sufixo numérico permitido; só-dígitos recusado.
 4. **10/12/2026 — 15 apelidos de gíria.** Adicionados aos três jogos a pedido do Marcus: Faca Cega, Bola 7, Escamado, Gente Boa, Cabo Velho, Safinho, Imediato, Contra Mestre, Chaleira, Paisano, Subão, Detalhista, Barbudo, Na Voga, OSP.
+5. **10/12/2026 — Sons nos três jogos.** A pedido do Marcus: efeitos sonoros sintetizados com Web Audio API em Xadrez, Dominó e Uno (peça/carta jogada, compra, fim de rodada, vitória/derrota), com botão de ligar/desligar salvo e ligado por padrão. Versão da skill: 1.1.
 
 ## Padrão mínimo de documento (obrigatório)
 
