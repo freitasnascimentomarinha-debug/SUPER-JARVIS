@@ -48,22 +48,41 @@ mais rápida e mais certeira — e não perde tempo com loja que vive bloqueando
 - **`falhas`**: vezes em que a loja não deu preço (bloqueio, captcha, erro, login, sem produto).
 - **`motivo_falha`**: o motivo da última falha (ex.: "captcha", "login (HTTP 401)", "erro ao carregar", "sem produto na busca").
 - **`observacao`**: dica prática sobre a loja (onde fica o preço na página, se vende por terceiros, etc.).
+- **`tipo`**: `"especializada"`, `"generalista"` ou `"marketplace"`. A loja especializada vende o próprio produto na categoria (ex.: Telhanorte em material elétrico, Kalunga em papelaria). A generalista vende de tudo e mostly de terceiros (ex.: Casas Bahia, Extra, Ponto Frio). Marketplace nunca é usado (registrado só para não tentar de novo).
 - **`categorias`**: a lista é aberta — crie uma categoria nova quando o item não caber em
   nenhuma existente (ex.: "informática", "limpeza", "copa e cozinha"). Use sempre o mesmo
   nome de categoria para itens da mesma natureza.
+
+## Lojas especializadas por categoria (lista-semente, v1.2)
+
+A pesquisa começa pela especializada da natureza do item. Lista-semente (a memória
+cresce com o uso; lojas novas entram com 0 contagens e nota "ainda não testada"):
+
+- **Material elétrico:** Telhanorte, Leroy Merlin, C&C, Loja do Mecânico, Tenda, Dicico, Ferreira Costa, Obramax.
+- **Material de construção:** Telhanorte, Leroy Merlin, C&C, Tenda, Dicico, Ferreira Costa, Obramax.
+- **Material de escritório / papelaria:** Kalunga.
+- **Ferramentas:** Loja do Mecânico, Leroy Merlin, Telhanorte.
+- **Informática:** Kabum, Pichau, Terabyte.
+
+Lojas generalistas (Casas Bahia, Extra, Ponto Frio, Americanas, Carrefour, Magazine Luiza)
+só entram se nenhuma especializada tiver o item — e só com produto vendido e entregue
+pela própria loja.
 
 ## Como usar (antes de pesquisar)
 
 1. Leia `memoria-lojas.json`.
 2. Para cada item, identifique a **natureza** (categoria): ex. fita isolante → "material
    elétrico"; caneta e papel → "material de escritório" / "papelaria".
-3. **Comece pelas lojas com `selecionados > 0` nessa categoria**, ordenadas por
-   (a) mais selecionados, (b) sucesso mais recente. Essas são as primeiras a visitar.
-4. Depois, se ainda faltar preço, tente lojas que já deram preço em **outras** categorias
-   (elas funcionam, só não foram testadas nessa natureza).
-5. **Por último**, tente lojas novas (sem registro) ou com falhas antigas. Lojas com falha
-   recente (captcha, login, erro) ficam no fim da fila — tente de novo só depois de um
-   tempo, sem insistir. Loja que pede login **nunca** é tentada de novo enquanto pedir login.
+3. **Comece pelas lojas ESPECIALIZADAS nessa categoria** (`tipo: "especializada"`),
+   ordenadas por (a) mais selecionados, (b) sucesso mais recente. Essas são as primeiras
+   a visitar. Especializadas novas (0 contagens, nota "ainda não testada") entram logo
+   depois das que já deram preço.
+4. Depois, se ainda faltar preço, tente **generalistas** que já deram preço nessa
+   categoria (só com produto vendido e entregue pela própria loja).
+5. **Por último**, tente lojas que funcionaram em **outras** categorias e lojas novas.
+   Lojas com falha recente (captcha, login, erro) ficam no fim da fila — tente de novo
+   só depois de um tempo, sem insistir. Loja que pede login **nunca** é tentada de novo
+   enquanto pedir login.
 6. Marketplaces (Amazon, Mercado Livre, Shopee, AliExpress) **nunca** entram na lista,
    mesmo que apareçam na memória — estão registrados só para não tentar de novo.
 
