@@ -1,0 +1,34 @@
+# Template C — Finanças Pessoais (desenho do Hermes, Template C; junção §5)
+# DEDUP: o Marcus já tem o espaço Finanças — na prática, este template quase
+# sempre vira "melhorar o existente" (ex.: novo cartão, novo alerta), não
+# "criar novo". O scorer decide pelo overlap de tópicos com spaces.json.
+id: financas
+title: "Finanças Pessoais"
+topics:
+  - financas
+  - fatura
+triggers:
+  - "tema finanças/fatura >= 3x em 14 dias"
+  - "app de banco/finanças identificado"
+ganho_min_mes: 60
+esforco_min: 30
+privacy_note: "Tokens OAuth só no cofre do usuário. Nenhuma credencial bancária na skill; a pessoa conecta a conta no serviço (Belvo/Open Banking) e a skill só lê o agregado."
+widgets:
+  - id: bank_balance
+    type: bank_aggregate
+    title: "Saldo por banco"
+    source: "belvo / open-banking (opcional; verificar)"
+    config: {accounts: ["Nubank", "Itaú", "Caixa"]}
+    refresh: daily
+  - id: credit_card_due
+    type: credit_card_summary
+    title: "Cartão — vencimento"
+    source: "belvo / planilha existente"
+    alert: "5 dias antes do fechamento"
+  - id: investment_tracker
+    type: investment_portfolio
+    title: "Investimentos"
+    source: "br_api (grátis)"
+actions:
+  - "quanto tenho no Nubank? -> lê bank_balance"
+  - "vencimento do cartão? -> lê credit_card_due"

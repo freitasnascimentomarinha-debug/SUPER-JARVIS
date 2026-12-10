@@ -1,0 +1,38 @@
+# Template A — Clima/Chuva (desenho do Hermes, Template A; junção §5)
+# Fonte: Open-Meteo — grátis, sem chave. Coordenadas configuráveis;
+# o padrão abaixo é Rio de Janeiro / Penha (ajustar por cidade/bairro).
+id: clima-chuva
+title: "Clima Rio — Penha"
+topics:
+  - clima-chuva
+  - tempo
+  - chuva
+triggers:
+  - "tema clima/chuva >= 3x em 14 dias"
+  - "app de tempo identificado"
+ganho_min_mes: 60
+esforco_min: 20
+privacy_note: "100% local; nenhuma chave obrigatória. Open-Meteo é gratuito e sem cadastro."
+widgets:
+  - id: current_weather
+    type: weather_current
+    title: "Agora"
+    source: "open-meteo"
+    config: {lat: -22.84, lon: -43.26, timezone: "America/Sao_Paulo"}
+    refresh: 15min
+  - id: rain_alert
+    type: precipitation_forecast
+    title: "Alerta de chuva"
+    source: "open-meteo"
+    config: {threshold_mm: 0.5, hours_ahead: 6}
+    alert: "avisar se probabilidade > 60%"
+  - id: daily_summary
+    type: weather_daily
+    title: "Resumo do dia"
+    source: "open-meteo"
+    schedule: "0 7 * * *"
+    format: "Mín {min}°C, Máx {max}°C, Chuva {precip_prob}%"
+actions:
+  - "como está o tempo? -> lê current_weather"
+  - "vai chover? -> lê rain_alert"
+  - "previsão de 7 dias -> lê daily_summary"

@@ -1,0 +1,35 @@
+# Transporte RJ (lista do Jarvis, §3.2; junção §5)
+# Fonte: horários e alertas de SuperVia, MetrôRio e BRT — verificar a rota
+# de dados antes de usar (não há API oficial única confirmada no desenho).
+id: transporte-rj
+title: "Transporte RJ"
+topics:
+  - transporte
+  - supervia
+  - metro
+  - brt
+triggers:
+  - "tema transporte >= 3x em 14 dias"
+  - "app de transporte identificado"
+ganho_min_mes: 40
+esforco_min: 25
+privacy_note: "Dados públicos de horários e alertas; nenhuma credencial."
+widgets:
+  - id: supervia_status
+    type: transit_status
+    title: "SuperVia"
+    source: "horarios e alertas (verificar)"
+    refresh: 15min
+  - id: metro_status
+    type: transit_status
+    title: "MetrôRio"
+    source: "horarios e alertas (verificar)"
+    refresh: 15min
+  - id: brt_status
+    type: transit_status
+    title: "BRT"
+    source: "horarios e alertas (verificar)"
+    refresh: 15min
+actions:
+  - "como está a SuperVia? -> lê supervia_status"
+  - "próximo trem/metrô? -> lê horários"

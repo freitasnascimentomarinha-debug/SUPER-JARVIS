@@ -1,0 +1,49 @@
+# Template B — Contas de Luz/Água/Telefone (desenho do Hermes, Template B; junção §5)
+# Fonte: Infosimples (RPA como API: Light, Águas do Rio, telefonia).
+# ATENÇÃO — rota de pesquisa, NÃO confirmada: o Hermes encontrou a rota,
+# mas ela precisa ser verificada antes de usar (token Infosimples + credenciais
+# do usuário). Alternativa sem login: HathData (2ª via por CNPJ/CEP, só contas
+# em aberto) — também verificar antes de usar.
+# TRAVA DURA: credenciais NUNCA salvas. A pessoa digita login/senha na UI do
+# serviço (ou passa via variável de ambiente temporária). A skill só sabe
+# COMO chamar a API — nunca guarda o COMO ENTRAR.
+id: contas-casa
+title: "Contas da Casa — RJ"
+topics:
+  - light
+  - conta-luz
+  - aguas-do-rio
+  - conta-agua
+  - telefone
+  - conta-telefone
+triggers:
+  - "serviço Light/Águas do Rio/telefone >= 2x em 14 dias"
+  - "arquivo de conta (PDF/boleto) compartilhado"
+ganho_min_mes: 45
+esforco_min: 40
+privacy_note: "Credenciais NUNCA salvas. A pessoa digita login/senha na UI do serviço na primeira vez; a skill só registra COMO chamar a API."
+widgets:
+  - id: light_bill
+    type: utility_bill
+    title: "Light"
+    source: "infosimples_light_download_ocr (verificar)"
+    config: {method: "login_senha"}
+    refresh: "0 8 1 * *"
+    fields: [valor, vencimento, consumo_kwh, codigo_barras, mes_referencia]
+    alert: "3 dias antes do vencimento"
+  - id: aguas_do_rio
+    type: utility_bill
+    title: "Águas do Rio"
+    source: "infosimples_aguas_do_rio (verificar se existe)"
+    config: {method: "login_senha"}
+    refresh: monthly
+  - id: phone_bill
+    type: utility_bill
+    title: "Telefone (Vivo/Claro/TIM)"
+    source: "infosimples_telefonia (verificar)"
+    config: {method: "login_senha"}
+    refresh: monthly
+actions:
+  - "qual o valor da conta da Light? -> lê light_bill"
+  - "me avisa quando vencer -> agenda alerta"
+  - "baixa o PDF -> chama API download"

@@ -1,0 +1,35 @@
+# Rotina / Condomínio / Igreja (desenho do Hermes, Template D; junção §4.5)
+# AJUSTE DA JUNÇÃO: este template NÃO é um espaço separado — os blocos dele
+# compõem o ESPAÇO DO DIA (ver espaco-do-dia.yaml). O scorer pode propor
+# este template sozinho só quando o padrão for exclusivamente de rotina
+# (ex.: só condomínio, sem clima/contas junto); no geral, ele entra como
+# bloco do espaço do dia.
+id: rotina-igreja-condominio
+title: "Rotina — Condomínio & Igreja"
+topics:
+  - condominio
+  - igreja
+  - rotina
+triggers:
+  - "tema condomínio/igreja/rotina >= 3x em 14 dias"
+ganho_min_mes: 40
+esforco_min: 25
+privacy_note: "Calendário local; nada sai da máquina. Espaços compartilhados (família, condomínio) só com aceite de quem participa."
+widgets:
+  - id: condominium_calendar
+    type: ics_calendar
+    title: "Condomínio"
+    source: "google_calendar_id_condominio"
+    events: ["reunião", "manutenção", "assembleia"]
+  - id: church_events
+    type: ics_calendar
+    title: "Igreja"
+    source: "google_calendar_id_ipb_penha"
+    events: ["culto", "batismo", "reunião liderança"]
+  - id: shared_tasks
+    type: task_list
+    title: "Tarefas compartilhadas"
+    source: "lista local (família/condomínio)"
+actions:
+  - "o que tem no condomínio essa semana? -> lê condominium_calendar"
+  - "próximo evento da igreja? -> lê church_events"

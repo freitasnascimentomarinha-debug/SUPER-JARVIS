@@ -1,0 +1,27 @@
+# Saúde (lista do Jarvis, §3.2; junção §5)
+# Fonte: Health Connect (Android) / Apple Health — dados já no aparelho da
+# pessoa; a skill só lê o agregado, nunca envia para fora.
+id: saude
+title: "Saúde"
+topics:
+  - saude
+triggers:
+  - "tema saúde >= 3x em 14 dias"
+  - "app de saúde identificado"
+ganho_min_mes: 30
+esforco_min: 20
+privacy_note: "Dados de saúde ficam no aparelho; a skill só lê o agregado local. Nada de saúde sai da máquina."
+widgets:
+  - id: activity_summary
+    type: health_summary
+    title: "Atividade do dia"
+    source: "health-connect"
+    refresh: daily
+  - id: sleep_summary
+    type: health_summary
+    title: "Sono"
+    source: "health-connect"
+    refresh: daily
+actions:
+  - "como foi meu sono? -> lê sleep_summary"
+  - "quantos passos hoje? -> lê activity_summary"

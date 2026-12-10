@@ -1,0 +1,54 @@
+# Espaço do dia (ideia do Jarvis, §3.3.1; junção §5)
+# Composição — em vez de um espaço por tema, um só lugar da manhã:
+# clima + agenda + contas vencendo hoje + notícias (+ rotina como bloco).
+# Os templates do Hermes são os blocos; o espaço do dia junta os blocos.
+# Este é o primeiro espaço do dia do MVP (junto com as fases 1–6 do Hermes).
+id: espaco-do-dia
+title: "Espaço do Dia"
+topics:
+  - clima-chuva
+  - tempo
+  - financas
+  - fatura
+  - light
+  - conta-luz
+  - condominio
+  - igreja
+  - rotina
+  - ipva
+  - iptu
+  - matricula
+  - app-noticias
+triggers:
+  - "vários blocos juntos (clima+agenda+contas+notícias) no mesmo período"
+  - "padrão sazonal anual (IPVA/IPTU/matrícula)"
+  - "app de notícias identificado"
+ganho_min_mes: 90
+esforco_min: 45
+privacy_note: "Composição de blocos locais; cada bloco segue a privacidade do próprio template. Alertas oficiais da região (Defesa Civil/COR-Rio) entram como bloco quando confirmados."
+widgets:
+  - id: morning_weather
+    type: weather_daily
+    title: "Clima de hoje"
+    source: "open-meteo"
+    schedule: "0 7 * * *"
+  - id: today_agenda
+    type: ics_calendar
+    title: "Agenda de hoje"
+    source: "google_calendar"
+  - id: bills_due_today
+    type: utility_bill
+    title: "Contas vencendo hoje"
+    source: "infosimples (verificar)"
+  - id: morning_news
+    type: news_feed
+    title: "Notícias do RJ"
+    source: "feeds de notícias (verificar)"
+  - id: routine_block
+    type: ics_calendar
+    title: "Rotina (condomínio/igreja)"
+    source: "google_calendar"
+actions:
+  - "como está meu dia? -> lê todos os blocos"
+  - "o que vence hoje? -> lê bills_due_today"
+  - "o que tem hoje? -> lê today_agenda + routine_block"

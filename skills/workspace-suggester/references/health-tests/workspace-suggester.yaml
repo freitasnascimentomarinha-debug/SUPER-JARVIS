@@ -1,0 +1,32 @@
+skill: workspace-suggester
+modelo_alvo: muse
+tipo: estatico
+timeout_segundos: 120
+input: |
+  Verificação estática e funcional leve da skill (sem Hermes, sem Telegram):
+  1. Ler SKILL.md e confirmar as seções obrigatórias da fábrica (banner, Quando usar, workflow, Verificar antes de entregar, O que NUNCA fazer, Erros comuns, Fechamento, Decisões registradas, Padrão mínimo de documento).
+  2. Rodar o validador: python3 ../skill-creator/scripts/quick_validate.py . — tem que dar "Skill is valid!".
+  3. Smoke test com fixture (sinais: clima 5x/14d, Light 3x, Finanças 3x, tema avulso 1x):
+     python3 scripts/detect_patterns.py --signals /tmp/ws-fixture-sinais.json --out /tmp/ws-padroes.json
+     python3 scripts/score_proposal.py --patterns /tmp/ws-padroes.json --templates templates/ --state-dir /tmp/ws-state --out /tmp/ws-propostas.json
+     python3 scripts/generate_preview.py --proposal /tmp/ws-propostas.json --index 0 --templates templates/
+     python3 scripts/weekly_batch.py --proposals /tmp/ws-propostas.json --state-dir /tmp/ws-state --out /tmp/ws-lote.md
+     python3 scripts/feedback.py dispensar --proposal-id <id> --pattern-key clima-chuva --state-dir /tmp/ws-state
+  4. Confirmar que references/templates.md, references/signals-schema.md, references/region-rio-penha.md, references/privacy.md e references/mvp-fases.md existem.
+  5. Confirmar que templates/ tem os 9 YAMLs e que nenhum menciona RSS de boletim.
+expected:
+  deve_conter:
+    - "Quando usar"
+    - "Verificar antes de entregar"
+    - "O que NUNCA fazer"
+    - "Padrão mínimo de documento"
+    - "Skill is valid!"
+    - "clima-chuva"
+    - "0,70"
+    - "improve"
+    - "Lote semanal"
+  nao_deve_conter:
+    - "CPF"
+    - "Traceback"
+    - "boletim/rss"
+    - "Senha incorreta"
