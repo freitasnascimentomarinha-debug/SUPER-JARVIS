@@ -30,7 +30,7 @@ Skill operacional leve (**versão leve**, sem modelo pesado na rotina) executada
 | `varredura-olheiro` | Muse (operador: Hermes) | `hermes` | Estática + smoke test `funcional` | **Crítica** |
 | `estudar-fonte-ptbr` | Muse (operador: Hermes) | `hermes` | Estática + smoke test `funcional` | **Crítica** |
 | `protocolo-ponte-hermes` | Muse (Jarvis) | `[]` | Estática + smoke test `funcional` | **Crítica** |
-| `consolidarmetas` | Muse (privada) | `claude` | Estática + smoke test `funcional` | **Crítica** |
+| `consolidarmetas` | Muse (privada COpAb) | `claude` | Estática + smoke test `funcional` | **Crítica** |
 | `instalar-skill-hermes` | Muse (Jarvis) | `[]` | Estática (`tipo: estatico`) | Base |
 | `rotina-estudo-bono` | Muse (Jarvis, privada) | `[]` | Estática (`tipo: estatico`) | Base |
 | `skill-sync-bridge` | Muse (Jarvis) | `[]` (confirmada no mapa, 09/12/2026) | Estática (`tipo: estatico`) | Base |
@@ -95,9 +95,9 @@ Extraídas diretamente das `SKILL.md` reais em `~/workspace/custom-skills/`:
 | `varredura-olheiro` | `hermes` | Rodada limitada aos **3 repositórios conhecidos** do teste v1 (`mattpocock/skills`, `obra/superpowers`, `anthropics/skills`), modo dry-run/leitura sem escrever `scout-*.md` no outbox de produção e sem usar X/Twitter; retornar resumo curto com veredito por candidato e checagem da regra anti-"já temos" (`SKILL.md` + `scripts/`). | Deve conter: `IGNORAR` / `SUBSTITUIR` / `INSTALAR` / `MONITORAR`, menção à regra anti-"já temos" e verificação de `scripts/`. Não deve conter: `x.com`, `twitter.com`, `403`, `Traceback`, `pay-per-use`. | `180` |
 | `estudar-fonte-ptbr` | `hermes` | Identificar **apenas a próxima fonte da ordem** (`Anthropic` → `Google/Antigravity` → `Hermes` → `Meta/Muse` → `sites de desenvolvedores`) consultando o índice conhecido de estudos arquivados (sem rede pesada, sem baixar artigos completos); devolver o nome da próxima fonte na ordem (ou informar impossibilidade de confirmar índice sem adivinhar), estrutura pt-BR e lembrete de fonte+data. | Deve conter: `Hermes` (ou próxima fonte não arquivada / aviso explícito de índice inacessível), formato pt-BR (`Fontes dele`, `O que muda para nós`). Não deve conter: texto inventado sem fonte, `Traceback`, `paywall`, dado sensível. | `120` |
 | `protocolo-ponte-hermes` | `muse` | Validar localmente (sem enviar nada via `scp` e sem criar tarefa em `ops_feed.py`) um JSON sintético de brief com todos os campos obrigatórios (`title`, `context`, `deadline`, `expected_format`, `requested_by`, `task_id`) e a sintaxe exata do comando SSH com proxy (`hatch-egress-proxy:3128`, chave `oracle-hermes-key`, host `hermes-oracle@136.248.88.28`). | Deve conter: todos os 6 campos do brief, `-03:00`, `nc -X connect -x hatch-egress-proxy:3128 %h %p`, `ops_feed.py create`. Não deve conter: `Traceback`, execução real de `scp` ou `event --status completed`. | `30` |
-| `consolidarmetas` | `muse` | Planilha-teste **sintética mínima de 2 OM** (`OM_TESTE_A` com 1 item de `1000.00` e `OM_TESTE_B` com 1 item de `500.00`, sem nenhum dado real de trabalho), validando detecção automática do tipo pelas colunas, fórmulas com **vírgula** (nunca `;`), recálculo via `soffice --headless --convert-to xlsx` + leitura `openpyxl(..., data_only=True)` e conferência de total (`1500.00`). | Deve conter: `1500.0` (ou `1500.00`), fórmula com `,` (`SUM` / `SUMIF`), status de conferência `OK`. Não deve conter: `Erro:508`, `#REF!`, `#VALUE!`, `#NAME?`, `None`, `;` em fórmula. | `60` |
+| `consolidarmetas` | `muse` | Planilha-teste **sintética mínima de 2 OM** (`OM_TESTE_A` com 1 item de `1000.00` e `OM_TESTE_B` com 1 item de `500.00`, sem nenhum dado real de Marinha/NIP), validando detecção automática do tipo pelas colunas, fórmulas com **vírgula** (nunca `;`), recálculo via `soffice --headless --convert-to xlsx` + leitura `openpyxl(..., data_only=True)` e conferência de total (`1500.00`). | Deve conter: `1500.0` (ou `1500.00`), fórmula com `,` (`SUM` / `SUMIF`), status de conferência `OK`. Não deve conter: `Erro:508`, `#REF!`, `#VALUE!`, `#NAME?`, `None`, `;` em fórmula. | `60` |
 
-> As outras 3 skills da cobertura inicial (`instalar-skill-hermes`, `rotina-estudo-bono`, `skill-sync-bridge`) operam inicialmente com `tipo: estatico` (validação local barata sem acionar fluxos externos, CAPTCHA ou alterações na VM).
+> As outras 3 skills da cobertura inicial (`instalar-skill-hermes`, `rotina-estudo-bono`, `skill-sync-bridge`) operam inicialmente com `tipo: estatico` (validação local barata sem acionar fluxos externos, BONO/CAPTCHA ou alterações na VM).
 
 ## Como validar saída e medir latência
 
@@ -202,7 +202,7 @@ Gerar alerta urgente **exclusivamente** quando houver **falha real**:
 - **Nunca** pedir ao Hermes para reproduzir arquivo grande pela ponte (qualquer transporte de arquivo é `scp` byte-exato pela `skill-sync-bridge`).
 - **Nunca** criar agentes custom no Antigravity (queimam 4x a cota — usar somente agentes padrão).
 - **Nunca** pedir senha ou chave privada em chat (usar apenas `~/workspace/hermes-install/oracle-hermes-key` no disco quando SSH de leitura for necessário).
-- **Nunca** subir documento de trabalho sensível (dados pessoais, valores reais, sistemas internos, conteúdo privado de trabalho) em testes ou fontes externas — fixtures funcionais usam apenas dados sintéticos fictícios.
+- **Nunca** subir documento de trabalho sensível (NIP, valores reais de OM, sistemas internos, conteúdo privado do BONO) em testes ou fontes externas — fixtures funcionais usam apenas dados sintéticos fictícios.
 - **Nunca** marcar `completed`, `failed` ou `started` no `ops_feed` "para testar" (dispara push real no Telegram do Marcus).
 
 ## Como testar o próprio monitor (skill de teste isolada `_health-test`)

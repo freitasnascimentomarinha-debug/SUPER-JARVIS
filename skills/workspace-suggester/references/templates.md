@@ -14,14 +14,14 @@ na biblioteca abaixo, depois no catálogo da comunidade.
 | `transporte-rj.yaml` | SuperVia/Metrô/BRT 3+ vezes | Horários e alertas (verificar) | 40 min | 25 min |
 | `saude.yaml` | Saúde 3+ vezes | Health Connect | 30 min | 20 min |
 | `rotina-igreja-condominio.yaml` | Condomínio/igreja 3+ vezes | Calendário | 40 min | 25 min |
-| `email-triagem.yaml` | E-mail 3+ vezes | Conectores existentes (Gmail/e-mail) | 50 min | 30 min |
+| `email-triagem.yaml` | E-mail 3+ vezes | Conectores existentes (Gmail/Zimbra) | 50 min | 30 min |
 | `documentos-estudos.yaml` | Documentos/estudos 3+ vezes | PDFs e arquivos locais | 30 min | 20 min |
 | `espaco-do-dia.yaml` | Vários blocos juntos / sazonal | Composição dos blocos acima | 90 min | 45 min |
 
 Os números de ganho/esforço são **estimativas iniciais** para ordenar o lote
 semanal (prioridade = ganho ÷ esforço). O feedback real calibra — não são
 medições. Ajuste da junção: o template de rotina **compõe o espaço do dia**,
-não é espaço separado; e **não existe RSS de boletim** (era hipotético).
+não é espaço separado; e **não existe RSS do BONO** (era hipotético).
 
 ## 2. A lista — aplicativo que a pessoa usa hoje → espaço no Muse
 
@@ -36,8 +36,8 @@ não é espaço separado; e **não existe RSS de boletim** (era hipotético).
 | Saúde | Apple Health | Saúde | Health Connect |
 | Compras e listas | app de mercado | Lista de compras | — |
 | Igreja e condomínio | grupos de WhatsApp | Rotina (em parte já existe) | Calendário |
-| E-mail | e-mail / Gmail | Triagem de e-mail | — |
-| Documentos e estudos | boletins, PDFs | Estudos / boletins | — |
+| E-mail | Zimbra / Gmail | Triagem de e-mail | — |
+| Documentos e estudos | BONO, PDFs | Estudos / BONO | — |
 
 ## 3. Catálogo da comunidade (Meta Espaços, lançamento 06/11/2026)
 
@@ -54,7 +54,7 @@ skill tira novos templates quando o padrão não casa com nenhum dos 9 acima:
 1. **Finanças** — painel de finanças da família (renda, faturas, dívidas, contas, alertas).
 2. **Calendário** — compromissos da semana, aniversários e tarefas do Asana.
 3. **Tempo e Notícias** — clima e notícias da Penha, RJ.
-4. **Pendências** — lista de tarefas vindas do WhatsApp e do e-mail.
+4. **Pendências** — lista de tarefas vindas do WhatsApp e do Zimbra.
 5. **Painel dos Jarvis** — painel do trabalho do Jarvis, com tarefas e sugestões.
 
 **Como a skill usa os dois catálogos:**

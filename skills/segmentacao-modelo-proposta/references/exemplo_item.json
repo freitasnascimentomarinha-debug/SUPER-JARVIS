@@ -1,1 +1,55 @@
-{"_comentario":"Exemplo FICTICIO de UM item na saida do parse_modelo_proposta.py, apos o classificar_itens.py. Todos os valores (empresa, e-mail, codigo, endereco, numero de estoque) foram inventados para ilustrar o schema. Caracteristicas truncadas em 3 para caber. Use como referencia de schema ao escrever qualquer script novo que consuma esse JSON.","item_exemplo":{"caracteristicas":[{"descricao":"LARGURA TOTAL","mrc":"ABMK","resposta":"16.0 MILLIMETERS NOMINAL"},{"descricao":"DIÂMETRO DO FURO","mrc":"ABXV","resposta":"30.00 MILLIMETERS NOMINAL"},{"descricao":"DIÂMETRO EXTERNO TOTAL","mrc":"ADGA","resposta":"62.00 MILLIMETERS NOMINAL"}],"categoria":"ROLAMENTOS, BUCHAS E MANCAIS","categoria_id":"ROLAMENTOS","confianca":"ALTA","criticidade":"MONOFONTE","empresas":[{"codemp":"EXEMPLO1","email":"contato@exemplo-ficticio.com.br","razao_social":"EXEMPLO COMERCIO DE ROLAMENTOS LTDA","referencia":"6206-2Z"}],"fontes":[{"codemp":"EXEMPLO1","email":"contato@exemplo-ficticio.com.br","razao_social":"EXEMPLO COMERCIO DE ROLAMENTOS LTDA","referencia":"6206-2Z"}],"inc":"BEARING,BALL,ANNULAR","item":1,"local_entrega":"CAM: 0000 - Deposito Central (ficticio)\nAV. EXEMPLO, 1000","n_fontes":1,"ncb":"00","nomenclatura":"ROLAMENTO ESFERA ANULAR","numero_estoque":"001234567","observacao":"","origem_classificacao":"INC","prazo_entrega":"*","quantidade":4,"unidade":"UN","unidades_internas":[]}}
+{
+  "_comentario": "Exemplo de UM item na saida do parse_modelo_proposta.py, apos o classificar_itens.py. Caracteristicas truncadas em 3 para caber. Use como referencia de schema ao escrever qualquer script novo que consuma esse JSON.",
+  "item_exemplo": {
+    "item": 1,
+    "numero_estoque": "005542975",
+    "ncb": "00",
+    "nomenclatura": "ROLAMENTO ESFERA ANULAR",
+    "unidade": "UN",
+    "quantidade": 4,
+    "prazo_entrega": "*",
+    "local_entrega": "CAM: 5650 - DepSMRJ - Sobressalentes\nAV. BRASIL, 10500",
+    "observacao": "",
+    "inc": "BEARING,BALL,ANNULAR",
+    "caracteristicas": [
+      {
+        "mrc": "ABMK",
+        "descricao": "LARGURA TOTAL",
+        "resposta": "16.0 MILLIMETERS NOMINAL"
+      },
+      {
+        "mrc": "ABXV",
+        "descricao": "DIÂMETRO DO FURO",
+        "resposta": "30.00 MILLIMETERS NOMINAL"
+      },
+      {
+        "mrc": "ADGA",
+        "descricao": "DIÂMETRO EXTERNO TOTAL",
+        "resposta": "62.00 MILLIMETERS NOMINAL"
+      }
+    ],
+    "fontes": [
+      {
+        "razao_social": "ROLATEL-COMERCIO DE ROLAMENTOS LTDA",
+        "email": "marketing@rolatel.com.br",
+        "codemp": "05LRK",
+        "referencia": "6206-2Z"
+      }
+    ],
+    "categoria_id": "ROLAMENTOS",
+    "categoria": "ROLAMENTOS, BUCHAS E MANCAIS",
+    "origem_classificacao": "INC",
+    "confianca": "ALTA",
+    "empresas": [
+      {
+        "razao_social": "ROLATEL-COMERCIO DE ROLAMENTOS LTDA",
+        "email": "marketing@rolatel.com.br",
+        "codemp": "05LRK",
+        "referencia": "6206-2Z"
+      }
+    ],
+    "oms": [],
+    "n_fontes": 1,
+    "criticidade": "MONOFONTE"
+  }
+}

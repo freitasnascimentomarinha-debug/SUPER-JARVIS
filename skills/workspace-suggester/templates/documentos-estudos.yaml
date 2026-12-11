@@ -1,18 +1,18 @@
 # Documentos e Estudos (lista do Jarvis, §3.2; junção §5)
-# ATENÇÃO — NÃO EXISTE RSS DE BOLETIM: o feed citado no relatório do Hermes
+# ATENÇÃO — NÃO EXISTE RSS DO BONO: o feed citado no relatório do Hermes
 # era hipotético e foi removido do desenho juntado. Este template usa PDFs e
 # arquivos locais — nunca um feed inventado. Se um dia existir uma fonte
-# oficial de boletim, ela entra aqui depois de confirmada.
+# oficial do BONO, ela entra aqui depois de confirmada.
 id: documentos-estudos
 title: "Documentos e Estudos"
 topics:
   - documentos
-  - boletim
+  - bono
 triggers:
   - "tema documentos/estudos >= 3x em 14 dias"
 ganho_min_mes: 30
 esforco_min: 20
-privacy_note: "Arquivos locais; nada sai da máquina. Nenhum feed inventado — sem RSS de boletim."
+privacy_note: "Arquivos locais; nada sai da máquina. Nenhum feed inventado — sem RSS do BONO."
 widgets:
   - id: recent_documents
     type: document_list

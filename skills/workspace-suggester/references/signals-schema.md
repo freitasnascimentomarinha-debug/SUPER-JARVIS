@@ -69,7 +69,7 @@ O `score_proposal.py` usa esta tabela (chave do padrão → template):
 | transporte, supervia, metro, brt, app-transporte | transporte-rj |
 | saude, app-saude | saude |
 | email | email-triagem |
-| documentos, boletim | documentos-estudos |
+| documentos, bono | documentos-estudos |
 | condominio, igreja, rotina | rotina-igreja-condominio |
 | app-noticias, ipva, iptu, matricula | espaco-do-dia |
 

@@ -14,7 +14,7 @@ gravada, para que a revisao humana saiba onde olhar:
   4. NENHUMA   - nada casou; vai para a categoria REVISAR.
 
 Acrescenta a cada item: categoria_id, categoria, origem_classificacao, confianca,
-criticidade, n_fontes, empresas (fontes comerciais deduplicadas por codigo do fornecedor).
+criticidade, n_fontes, empresas (fontes comerciais deduplicadas por CODEMP).
 
 Uso:
     python3 classificar_itens.py --itens itens.json --out itens_classificados.json
@@ -32,7 +32,7 @@ BASE = Path(__file__).resolve().parent.parent / "references"
 TAXONOMIA = BASE / "taxonomia.json"
 CORRECOES = BASE / "correcoes_categorizacao.json"
 
-PREFIXOS_INTERNO = ("DIRETORIA", "CENTRO", "BASE", "ARSENAL", "COMANDO", "DEPOSITO")
+PREFIXOS_OM = ("DIRETORIA", "CENTRO", "BASE", "ARSENAL", "COMANDO", "DEPOSITO")
 
 
 def sem_acento(txt):
@@ -40,9 +40,9 @@ def sem_acento(txt):
                    if unicodedata.category(ch) != "Mn").upper()
 
 
-def eh_fonte_interna(razao_social):
-    """Unidade interna do orgao nao e fornecedor: e referencia tecnica. Ver metodologia, 4.2."""
-    return sem_acento(razao_social).startswith(PREFIXOS_INTERNO)
+def eh_om(razao_social):
+    """OM da Marinha nao e fornecedor: e referencia tecnica. Ver metodologia, 4.2."""
+    return sem_acento(razao_social).startswith(PREFIXOS_OM)
 
 
 class Classificador:
@@ -98,24 +98,24 @@ class Classificador:
 
 
 def consolidar_fontes(item):
-    """Deduplica por codigo do fornecedor e separa empresas de unidades internas. A mesma empresa se repete
+    """Deduplica por CODEMP e separa empresas de OM. A mesma empresa se repete
     no mesmo item quando ha mais de um part number."""
-    empresas, vistos, unidades_internas = [], set(), []
+    empresas, vistos, oms = [], set(), []
     for f in item["fontes"]:
-        if eh_fonte_interna(f["razao_social"]):
-            if f["razao_social"] not in unidades_internas:
-                unidades_internas.append(f["razao_social"])
+        if eh_om(f["razao_social"]):
+            if f["razao_social"] not in oms:
+                oms.append(f["razao_social"])
             continue
         chave = f["codemp"] or f["razao_social"]
         if chave not in vistos:
             vistos.add(chave)
             empresas.append(f)
-    return empresas, unidades_internas
+    return empresas, oms
 
 
-def criticidade(n_empresas, tem_unidade_interna):
+def criticidade(n_empresas, tem_om):
     if n_empresas == 0:
-        return "SEM FONTE COMERCIAL (SO INTERNA)" if tem_unidade_interna else "SEM FONTE COMERCIAL"
+        return "SEM FONTE COMERCIAL (SO OM)" if tem_om else "SEM FONTE COMERCIAL"
     if n_empresas == 1:
         return "MONOFONTE"
     if n_empresas <= 3:
@@ -127,13 +127,13 @@ def enriquecer(dados, clf=None):
     clf = clf or Classificador()
     for it in dados["itens"]:
         cid, nome, origem, conf = clf.classificar(it)
-        empresas, unidades_internas = consolidar_fontes(it)
+        empresas, oms = consolidar_fontes(it)
         it.update({
             "categoria_id": cid, "categoria": nome,
             "origem_classificacao": origem, "confianca": conf,
-            "empresas": empresas, "unidades_internas": unidades_internas,
+            "empresas": empresas, "oms": oms,
             "n_fontes": len(empresas),
-            "criticidade": criticidade(len(empresas), bool(unidades_internas)),
+            "criticidade": criticidade(len(empresas), bool(oms)),
         })
     return dados
 

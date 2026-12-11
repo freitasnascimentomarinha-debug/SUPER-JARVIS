@@ -1,0 +1,25 @@
+from PIL import Image, ImageDraw, ImageFont
+W,H=1600,820
+im=Image.new('RGB',(W,H),'white'); d=ImageDraw.Draw(im)
+F=lambda s,b=False: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf'%('-Bold' if b else ''),s)
+def box(x,y,w,h,title,lines,fill):
+    d.rounded_rectangle((x,y,x+w,y+h),18,fill=fill,outline='#1f3864',width=3)
+    d.text((x+w/2,y+28),title,font=F(28,True),fill='#1f3864',anchor='mm')
+    for i,l in enumerate(lines): d.text((x+w/2,y+75+i*36),l,font=F(22),fill='#222',anchor='mm')
+def arrow(x1,y,x2,label):
+    d.line((x1,y,x2,y),fill='#1f3864',width=4); d.polygon([(x2,y),(x2-18,y-10),(x2-18,y+10)],fill='#1f3864')
+    d.text(((x1+x2)/2,y-22),label,font=F(20,True),fill='#1f3864',anchor='mm')
+d.rectangle((20,20,W-20,H-20),outline='#7f7f7f',width=2)
+d.text((40,40),'Rede interna da MB (RECIM) – sem acesso à internet',font=F(24,True),fill='#555')
+box(60,150,380,330,'Estações da OM',['Navegador web','(Edge, Chrome, Firefox)','Interface React','Usuários e','administradores'],'#e8eef8')
+d.rounded_rectangle((560,110,1540,700),18,outline='#1f3864',width=2)
+d.text((1050,140),'Servidor do SISFERIAS (Windows ou Linux)',font=F(24,True),fill='#1f3864',anchor='mm')
+box(600,190,420,330,'Servidor de aplicação',['Node.js 22 + Express 5','API REST/JSON própria','Autenticação e perfis','Cifragem AES-256-GCM','Registro de operações'],'#fff2cc')
+box(1100,190,400,330,'Banco de dados',['PostgreSQL 17','acesso só local','(localhost)','usuário de banco','restrito'],'#e2f0d9')
+arrow(440,315,600,'HTTPS (TLS)')
+arrow(1020,315,1100,'SQL')
+d.rounded_rectangle((600,560,1500,670),14,fill='#f2f2f2',outline='#7f7f7f',width=2)
+d.text((1050,595),'Pasta data/: chave de criptografia, certificado do CTIM, backups diários',font=F(21),fill='#222',anchor='mm')
+d.text((1050,635),'Cópia dos backups em pasta de rede da OM',font=F(21),fill='#222',anchor='mm')
+d.text((W/2,760),'Não há integração com outros sistemas da MB ou externos.',font=F(22),fill='#555',anchor='mm')
+im.save('arquitetura.png')

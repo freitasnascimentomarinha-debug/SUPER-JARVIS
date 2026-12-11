@@ -233,8 +233,8 @@ def build(quotes_path, tabela_path, out_path, processo_titulo):
 
     wb.save(out_path)
     print(f'Mapa comparativo salvo em: {out_path}')
-    print('Lembrete: rode o recalc.py da skill de planilhas antes de entregar:')
-    print(f'  python3 <script de recálculo da skill de planilhas> {out_path}')
+    print('Lembrete: rode o recalc.py do skill xlsx antes de entregar:')
+    print(f'  python3 /mnt/skills/public/xlsx/scripts/recalc.py {out_path}')
 
 
 if __name__ == '__main__':
@@ -242,6 +242,6 @@ if __name__ == '__main__':
     ap.add_argument('--quotes', required=True)
     ap.add_argument('--tabela-mestre', required=True)
     ap.add_argument('--out', required=True)
-    ap.add_argument('--processo', default='', help='Título do processo para o cabeçalho (ex: PE-00000/AAAA)')
+    ap.add_argument('--processo', default='', help='Título do processo para o cabeçalho (ex: PE-90043/2026)')
     args = ap.parse_args()
     build(args.quotes, args.tabela_mestre, args.out, args.processo)

@@ -1,485 +1,255 @@
 ---
 name: skill-creator
-description: Create new skills, modify and improve existing skills, and measure skill performance. Use when users want to create a skill from scratch, edit, or optimize an existing skill, run evals to test a skill, benchmark skill performance with variance analysis, or optimize a skill's description for better triggering accuracy.
+description: "Cria skills novas, melhora skills existentes e mede o desempenho delas, no padrão da fábrica (pt-BR, cópia-mãe, mapa, aprovação do Marcus). Use quando o usuário quiser criar uma skill do zero, editar ou otimizar uma skill existente, rodar testes para verificar se uma skill funciona, ou melhorar a descrição de uma skill para ela disparar certo. Use mesmo quando o usuário não disser 'skill' explicitamente, se o pedido for transformar um trabalho repetido num procedimento reutilizável. NÃO use para instalar skills prontas de repositório (isso é a varredura do olheiro), nem para tarefas que são só executar um trabalho uma vez."
 ---
 
-# Skill Creator
+# Skill Creator — versão da fábrica (v2.0, 09/12/2026)
 
-A skill for creating new skills and iteratively improving them.
+> **Versão instalada (v2.0, 09/12/2026).** Adaptação da `skill-creator` oficial da Anthropic para o padrão da nossa fábrica de skills. Base: estudo `estudo-skills-anthropic-claude.md` (09/12/2026). Aprovada pelo Marcus em 09/12/2026 e instalada no Muse e no Claude (cópia-mãe no Muse).
+>
+> **O que mudou em relação à oficial:** (1) tudo em pt-BR; (2) portões da fábrica antes do rascunho — checagem de duplicata, scanner de segurança, fontes, privacidade; (3) escada de testes leve antes do eval pesado; (4) aprovação formal do Marcus + instalação com cópia-mãe e mapa; (5) seções obrigatórias da fábrica; (6) regras de custo e silêncio. O motor de evals (baseline com/sem skill, grader, benchmark, viewer, otimização de descrição) foi mantido, condensado — os scripts e agentes já instalados na pasta da skill (`scripts/`, `agents/`, `eval-viewer/`, `references/schemas.md`) continuam valendo.
 
-At a high level, the process of creating a skill goes like this:
+## Quando usar (e quando NÃO usar)
 
-- Decide what you want the skill to do and roughly how it should do it
-- Write a draft of the skill
-- Create a few test prompts and run claude-with-access-to-the-skill on them
-- Help the user evaluate the results both qualitatively and quantitatively
-  - While the runs happen in the background, draft some quantitative evals if there aren't any (if there are some, you can either use as is or modify if you feel something needs to change about them). Then explain them to the user (or if they already existed, explain the ones that already exist)
-  - Use the `eval-viewer/generate_review.py` script to show the user the results for them to look at, and also let them look at the quantitative metrics
-- Rewrite the skill based on feedback from the user's evaluation of the results (and also if there are any glaring flaws that become apparent from the quantitative benchmarks)
-- Repeat until you're satisfied
-- Expand the test set and try again at larger scale
+**Use quando:**
+- O usuário quer transformar um trabalho repetido (feito 2+ vezes) num procedimento reutilizável
+- O usuário pede para criar, editar ou otimizar uma skill
+- Uma skill existente falhou num caso real e precisa de correção
+- O Marcus aprovou um candidato da fábrica e é hora de rascunhar
 
-Your job when using this skill is to figure out where the user is in this process and then jump in and help them progress through these stages. So for instance, maybe they're like "I want to make a skill for X". You can help narrow down what they mean, write a draft, write the test cases, figure out how they want to evaluate, run all the prompts, and repeat.
+**NÃO use quando:**
+- O pedido é executar um trabalho uma única vez (faça o trabalho, não crie skill)
+- O que o usuário quer já existe como skill instalada (verifique antes — ver Fase 1)
+- É para instalar uma skill pronta de repositório (isso é a varredura do olheiro, não criação)
+- O usuário só quer "dar uma olhada" numa ideia sem compromisso (converse, não rascunhe)
 
-On the other hand, maybe they already have a draft of the skill. In this case you can go straight to the eval/iterate part of the loop.
+## O fluxo em 30 segundos
 
-Of course, you should always be flexible and if the user is like "I don't need to run a bunch of evaluations, just vibe with me", you can do that instead.
+```
+Intenção → Duplicata? → Segurança? → Rascunho → Validação mecânica → Teste leve → Evals (só se valer) → Aprovação do Marcus → Instalação (cópia-mãe + mapa) → Monitoramento
+```
 
-Then after the skill is done (but again, the order is flexible), you can also run the skill description improver, which we have a whole separate script for, to optimize the triggering of the skill.
+As fases 1–4 são obrigatórias para toda skill. As fases 5–6 (evals profundos) só para a mais promissora. Nada é instalado sem o Marcus ver e aprovar.
 
-Cool? Cool.
+## Fase 0 — Capturar a intenção
 
-## Communicating with the user
+Antes de escrever qualquer coisa, entenda o que a skill deve fazer. Se a conversa já contém o workflow (ex.: "transforma isso numa skill"), extraia da conversa primeiro — as ferramentas usadas, a sequência de passos, as correções que o usuário fez, os formatos de entrada/saída. O usuário confirma antes de avançar.
 
-The skill creator is liable to be used by people across a wide range of familiarity with coding jargon. If you haven't heard (and how could you, it's only very recently that it started), there's a trend now where the power of Claude is inspiring plumbers to open up their terminals, parents and grandparents to google "how to install npm". On the other hand, the bulk of users are probably fairly computer-literate.
+Pergunte (e registre as respostas):
+1. O que a skill deve permitir que o modelo faça?
+2. Quando ela deve disparar? (que frases/contextos do usuário)
+3. Qual o formato de saída esperado?
+4. O trabalho se repete? Quantas vezes já foi feito? (menos de 2 vezes: provavelmente não vale uma skill)
+5. Precisa de casos de teste? Skills com saída objetivamente verificável (transformação de arquivo, extração de dados, workflow fixo) se beneficiam de testes. Skills de saída subjetiva (estilo de escrita, arte) geralmente não precisam. Sugira o padrão adequado ao tipo, mas deixe o usuário decidir.
 
-So please pay attention to context cues to understand how to phrase your communication! In the default case, just to give you some idea:
+**Adapte o vocabulário ao usuário.** "Avaliação" e "benchmark" são aceitáveis; "JSON" e "assertion" só depois de sinais claros de que o usuário conhece os termos. Em dúvida, explique brevemente.
 
-- "evaluation" and "benchmark" are borderline, but OK
-- for "JSON" and "assertion" you want to see serious cues from the user that they know what those things are before using them without explaining them
+## Fase 1 — Checagem de duplicata e pesquisa (portão da fábrica)
 
-It's OK to briefly explain terms if you're in doubt, and feel free to clarify terms with a short definition if you're unsure if the user will get it.
+**Antes de rascunhar, verifique se já existe algo equivalente.** Esta é a regra anti-"já temos" da fábrica.
 
----
+1. Busque nas skills instaladas (Muse, Claude Code, Hermes, Antigravity) por nome, descrição e função. Use a busca de skills, não a memória.
+2. Se existir equivalente:
+   - Compare as duas (o que faz, quando dispara, tamanho, manutenção). Se a nova for **melhor**, marque como **SUBSTITUIÇÃO** — instale a nova, **mantenha a antiga**, e leve a comparação ao Marcus para ele decidir se a antiga sai. **Nunca apague a antiga por conta própria.**
+   - Se for igual ou pior, descarte e anote o motivo em uma linha. Não crie duplicata.
+3. Pesquise fontes e melhores práticas (documentação oficial, repositórios) — de preferência em paralelo, via subagentes quando disponíveis. **Regra sem fonte é apagada:** nenhuma regra, número de versão, preço ou procedimento entra na skill sem a fonte correspondente e a data da coleta. Se a descoberta falhar, recuse-se a inventar.
+4. Cheque os MCPs e conectores disponíveis — se algum for útil para a pesquisa, use-o.
 
-## Creating a skill
+## Fase 2 — Escrever o SKILL.md
 
-### Capture Intent
-
-Start by understanding the user's intent. The current conversation might already contain a workflow the user wants to capture (e.g., they say "turn this into a skill"). If so, extract answers from the conversation history first — the tools used, the sequence of steps, corrections the user made, input/output formats observed. The user may need to fill the gaps, and should confirm before proceeding to the next step.
-
-1. What should this skill enable Claude to do?
-2. When should this skill trigger? (what user phrases/contexts)
-3. What's the expected output format?
-4. Should we set up test cases to verify the skill works? Skills with objectively verifiable outputs (file transforms, data extraction, code generation, fixed workflow steps) benefit from test cases. Skills with subjective outputs (writing style, art) often don't need them. Suggest the appropriate default based on the skill type, but let the user decide.
-
-### Interview and Research
-
-Proactively ask questions about edge cases, input/output formats, example files, success criteria, and dependencies. Wait to write test prompts until you've got this part ironed out.
-
-Check available MCPs - if useful for research (searching docs, finding similar skills, looking up best practices), research in parallel via subagents if available, otherwise inline. Come prepared with context to reduce burden on the user.
-
-### Write the SKILL.md
-
-Based on the user interview, fill in these components:
-
-- **name**: Skill identifier
-- **description**: When to trigger, what it does. This is the primary triggering mechanism - include both what the skill does AND specific contexts for when to use it. All "when to use" info goes here, not in the body. Note: currently Claude has a tendency to "undertrigger" skills -- to not use them when they'd be useful. To combat this, please make the skill descriptions a little bit "pushy". So for instance, instead of "How to build a simple fast dashboard to display internal Anthropic data.", you might write "How to build a simple fast dashboard to display internal Anthropic data. Make sure to use this skill whenever the user mentions dashboards, data visualization, internal metrics, or wants to display any kind of company data, even if they don't explicitly ask for a 'dashboard.'"
-- **compatibility**: Required tools, dependencies (optional, rarely needed)
-- **the rest of the skill :)**
-
-### Skill Writing Guide
-
-#### Anatomy of a Skill
+### Anatomia de uma skill (padrão da fábrica)
 
 ```
 skill-name/
-├── SKILL.md (required)
-│   ├── YAML frontmatter (name, description required)
-│   └── Markdown instructions
-└── Bundled Resources (optional)
-    ├── scripts/    - Executable code for deterministic/repetitive tasks
-    ├── references/ - Docs loaded into context as needed
-    └── assets/     - Files used in output (templates, icons, fonts)
+├── SKILL.md (obrigatório)
+│   ├── frontmatter YAML (name, description — obrigatórios)
+│   └── instruções em Markdown
+└── Recursos empacotados (quando fizer sentido)
+    ├── scripts/     — código executável para tarefas determinísticas/repetitivas
+    ├── references/  — docs carregados sob demanda (quando ler, indicado no corpo)
+    ├── examples/    — exemplos reais de entrada/saída
+    └── assets/      — arquivos usados na saída (templates, fontes, imagens)
 ```
 
-#### Progressive Disclosure
+### Divulgação progressiva (3 níveis)
 
-Skills use a three-level loading system:
-1. **Metadata** (name + description) - Always in context (~100 words)
-2. **SKILL.md body** - In context whenever skill triggers (<500 lines ideal)
-3. **Bundled resources** - As needed (unlimited, scripts can execute without loading)
+1. **Metadados** (nome + descrição) — sempre no contexto (~100 palavras).
+2. **Corpo do SKILL.md** — quando a skill dispara. **Mantenha abaixo de 500 linhas.** Se estiver chegando perto, crie uma camada extra (`references/`) com ponteiros claros de quando ler cada arquivo. Para arquivos de referência com mais de 300 linhas, inclua um sumário.
+3. **Recursos empacotados** — sob demanda, sem limite. Scripts executam sem precisar carregar no contexto.
 
-These word counts are approximate and you can feel free to go longer if needed.
+### A descrição é o mecanismo de disparo
 
-**Key patterns:**
-- Keep SKILL.md under 500 lines; if you're approaching this limit, add an additional layer of hierarchy along with clear pointers about where the model using the skill should go next to follow up.
-- Reference files clearly from SKILL.md with guidance on when to read them
-- For large reference files (>300 lines), include a table of contents
+Toda a informação de "quando usar" vive na descrição — **não no corpo**. A descrição diz O QUE a skill faz E em que contextos ela dispara, com gatilhos explícitos e exclusões.
 
-**Domain organization**: When a skill supports multiple domains/frameworks, organize by variant:
-```
-cloud-deploy/
-├── SKILL.md (workflow + selection)
-└── references/
-    ├── aws.md
-    ├── gcp.md
-    └── azure.md
-```
-Claude reads only the relevant reference file.
+- Seja um pouco "insistente" (pushy): modelos tendem a *não* disparar skills quando deveriam. Escreva gatilhos amplos, inclusive para casos em que o usuário não nomeia a skill. Ex.: em vez de "Como criar um dashboard", escreva "Como criar um dashboard. Use esta skill sempre que o usuário mencionar dashboards, visualização de dados ou métricas internas, mesmo que ele não peça explicitamente um 'dashboard'."
+- Inclua **quando NÃO usar** na descrição quando houver confusão provável com outra skill ou ferramenta.
+- Limites formais (validados pelo `quick_validate.py`): descrição com no máximo 1024 caracteres, sem `<` ou `>`; nome em kebab-case, no máximo 64 caracteres, sem hífen duplo nem nas pontas.
 
-#### Principle of Lack of Surprise
+### Seções obrigatórias (padrão da fábrica)
 
-This goes without saying, but skills must not contain malware, exploit code, or any content that could compromise system security. A skill's contents should not surprise the user in their intent if described. Don't go along with requests to create misleading skills or skills designed to facilitate unauthorized access, data exfiltration, or other malicious activities. Things like a "roleplay as an XYZ" are OK though.
+Toda skill da fábrica tem, nesta ordem:
 
-#### Writing Patterns
+1. **Banner de versão** no topo do corpo: `> **vX — instalada em DD/MM/AAAA…**` (data, aprovação, destino, estado).
+2. **Quando usar (e quando NÃO usar)** — logo após o banner.
+3. **O workflow** — passos numerados, com comandos exatos quando houver.
+4. **Verificar antes de entregar** — como conferir o resultado, com os comandos exatos (renderizar → ler → conferir valores). Nunca entregar sem conferir de volta.
+5. **O que NUNCA fazer** — travas de segurança e de processo, em negrito.
+6. **Erros comuns** — footguns reais já observados, cada um com a correção exata e, quando possível, o porquê.
+7. **Fechamento (resposta ao usuário)** — resumo curto em pt-BR, sem recapitular os passos.
+8. **Decisões registradas** — numeradas, com data e motivo.
+9. **Padrão mínimo de documento (obrigatório, se a skill produzir documento/planilha)** — título, caixa padronizada, fórmulas `.xlsx` com vírgula (nunca `;`, que dá Erro:508), verificação por recálculo no LibreOffice. Gerar ≠ entregar; conferir ≠ opcional.
 
-Prefer using the imperative form in instructions.
+### Guia de escrita
 
-**Defining output formats** - You can do it like this:
+- **Imperativo + motivo.** Prefira o imperativo nas instruções, mas explique o *porquê* em uma frase quando o passo não for óbvio. Travas de segurança podem ser rígidas ("NUNCA…"); passos de método ganham o motivo ("Verifique o md5 no disco antes de concluir — o relato do executor não vale como prova").
+- **ALWAYS/NEVER em caixa alta é sinal amarelo.** Se você está escrevendo tudo em caixa alta e com estruturas super rígidas, reenquadre: explique o raciocínio para o modelo entender por que aquilo importa. Modelos atuais têm boa teoria da mente — use isso.
+- **Generalize, não overfite.** A skill será usada muitas vezes, em muitos prompts diferentes. Se ela só funciona nos exemplos testados, ela é inútil. Em vez de ajustes miúdos e super-restritivos, tente outra metáfora ou outro padrão de trabalho.
+- **Mantenha o prompt enxuto.** Remova o que não está puxando peso. Leia os transcripts, não só as saídas finais — se a skill faz o modelo perder tempo com coisa improdutiva, corte essa parte e teste de novo.
+- **Exemplos no formato Input/Output.** Exemplos concretos valem mais que parágrafos de explicação. Formato:
 ```markdown
-## Report structure
-ALWAYS use this exact template:
-# [Title]
-## Executive summary
-## Key findings
-## Recommendations
+**Exemplo 1:**
+Input: <o pedido do usuário>
+Output: <o resultado esperado>
 ```
-
-**Examples pattern** - It's useful to include examples. You can format them like this (but if "Input" and "Output" are in the examples you might want to deviate a little):
+- **Defina formatos de saída com template exato** quando a saída for padronizada:
 ```markdown
-## Commit message format
-**Example 1:**
-Input: Added user authentication with JWT tokens
-Output: feat(auth): implement JWT-based authentication
+## Estrutura do relatório
+Use SEMPRE este template exato:
+# [Título]
+## Resumo executivo
+## Achados
+## Recomendações
 ```
+- **Defaults a evitar.** Toda skill de produção (documento, planilha, artefato, texto) lista 3–5 defaults genéricos do seu domínio que o modelo deve reconhecer e evitar. Ex.: para planilhas, "somar na mão em vez de fórmula" e "colar valor como texto".
+- **Responder em português do Brasil.** Todas as skills da fábrica são em pt-BR, salvo citação literal de fonte em outra língua.
+- **Versionamento.** A versão vive no **banner do corpo e no `skill-map.yaml`** — NÃO no frontmatter (o validador oficial rejeita a chave `version`). Incremente a versão a cada mudança de comportamento; correção de texto sem mudança de comportamento não incrementa.
 
-### Writing Style
+### Compatibilidade
 
-Try to explain to the model why things are important in lieu of heavy-handed musty MUSTs. Use theory of mind and try to make the skill general and not super-narrow to specific examples. Start by writing a draft and then look at it with fresh eyes and improve it.
+O campo `compatibility` do frontmatter (opcional, no máximo 500 caracteres) declara ferramentas e dependências exigidas. Use-o quando a skill exigir algo que nem todo ambiente tem (ex.: "Requer LibreOffice e pandoc; roda no Muse, não no Hermes"). O modelo de destino (Muse, Claude, Hermes, Antigravity) é registrado no banner e no mapa — não no frontmatter.
 
-### Test Cases
+## Fase 3 — Validação (portões obrigatórios, antes de qualquer teste)
 
-After writing the skill draft, come up with 2-3 realistic test prompts — the kind of thing a real user would actually say. Share them with the user: [you don't have to use this exact language] "Here are a few test cases I'd like to try. Do these look right, or do you want to add more?" Then run them.
+Nenhum rascunho vai para teste sem passar por estes portões, nesta ordem:
 
-Save test cases to `evals/evals.json`. Don't write assertions yet — just the prompts. You'll draft assertions in the next step while the runs are in progress.
+1. **Validação mecânica** — rode `scripts/quick_validate.py` (na pasta desta skill) no diretório da skill. Ele verifica: `SKILL.md` existe; frontmatter abre o arquivo; só as chaves permitidas (`name`, `description`, `license`, `allowed-tools`, `metadata`, `compatibility`); nome em kebab-case ≤64 caracteres; descrição ≤1024 caracteres, sem `<>`. Se falhar, corrija antes de continuar.
+2. **Scanner de segurança** — rode o scanner do Hermes (quando disponível) e faça um grep manual por padrões perigosos: `` !`comando` `` no corpo, `allowed-tools` pré-aprovando comandos, leitura de `.env`/chaves/segredos, `~/.ssh`, `~/.aws`, credenciais embutidas. Resultado DANGEROUS = não instala, sem override.
+3. **Vetos da fábrica** — a skill NÃO pode: ler chaves ou dados privados; exigir ferramenta/serviço pago; ser de imagem (no Hermes, zero skills de imagem, para sempre); estourar 30 MB por item (teto do Hermes); subir documento de trabalho sensível para serviço externo (NotebookLM, Google etc.).
+4. **Fontes e citações** — cada regra, número e procedimento tem fonte + data da coleta. Regra sem fonte é apagada.
+5. **Privacidade** — marque no banner se a skill é privada (nunca vai para o repositório público) ou genérica/sanitizável.
+6. **Tamanho** — skill destinada ao Hermes: ≤30 MB, e avalie RAM em execução (o teto real é RAM/CPU, não disco).
 
-```json
-{
-  "skill_name": "example-skill",
-  "evals": [
-    {
-      "id": 1,
-      "prompt": "User's task prompt",
-      "expected_output": "Description of expected result",
-      "files": []
-    }
-  ]
-}
-```
+## Fase 4 — Teste leve (escada de testes — sempre)
 
-See `references/schemas.md` for the full schema (including the `assertions` field, which you'll add later).
+A escada é cumulativa e barata. Suba só até onde o caso justificar:
 
-## Running and evaluating test cases
+1. **Comparação no papel (sempre)** — o que a skill faz vs. o jeito antigo, com os dados reais do caso. Anote o que foi medido e como.
+2. **Smoke test / tarefa-prova (sempre, na instalação)** — rode a skill uma vez numa tarefa representativa e compare com o jeito antigo. Falhou → volta para a Fase 2 com o erro registrado.
+3. **Teste canônico YAML (toda skill nova da fábrica)** — crie `references/health-tests/<skill>.yaml` com o esquema: `skill`, `modelo_alvo`, `input`, `expected` (`deve_conter` + `nao_deve_conter`), `timeout_segundos`, `tipo` (`estatico` | `funcional`). O `nao_deve_conter` precisa ser forte — um teste que sempre passa é pior que inútil (cria falsa confiança). Rode via `skill-health-check.py` ou manualmente.
+4. **Teste isolado** — para checagens que mexem em estado (sync, saúde, instalação), use fixture isolada (`_sync-test`, `_health-test`): crie, provoque a condição, verifique, limpe. Nunca teste em produção.
+5. **Eval completo com baseline (só na mais promissora)** — ver Fase 5. Não suba este degrau para toda skill: o custo não compensa.
 
-This section is one continuous sequence — don't stop partway through. Do NOT use `/skill-test` or any other testing skill.
+**Regra de custo:** o teste leve usa zero ou quase zero requests do Hermes. Instalação no Hermes é por `scp` (byte-exato), nunca pedindo ao modelo para reproduzir arquivo grande pela ponte (ele reescreve e corrompe). Após corrigir por `scp`, monitore o md5 por ~10 min contra runners órfãos.
 
-Put results in `<skill-name>-workspace/` as a sibling to the skill directory. Within the workspace, organize results by iteration (`iteration-1/`, `iteration-2/`, etc.) and within that, each test case gets a directory (`eval-0/`, `eval-1/`, etc.). Don't create all of this upfront — just create directories as you go.
+## Fase 5 — Evals profundos (só quando valer a pena)
 
-### Step 1: Spawn all runs (with-skill AND baseline) in the same turn
+Esta fase é o motor da `skill-creator` oficial, mantido aqui em forma condensada. Os scripts (`scripts/run_eval.py`, `run_loop.py`, `aggregate_benchmark.py`, `generate_report.py`, `improve_description.py`, `package_skill.py`, `quick_validate.py`), agentes (`agents/grader.md`, `comparator.md`, `analyzer.md`), o viewer (`eval-viewer/generate_review.py`) e os esquemas (`references/schemas.md`) já instalados na pasta desta skill continuam valendo — leia-os quando for executar cada passo.
 
-For each test case, spawn two subagents in the same turn — one with the skill, one without. This is important: don't spawn the with-skill runs first and then come back for baselines later. Launch everything at once so it all finishes around the same time.
+### Casos de teste
 
-**With-skill run:**
+Depois do rascunho, crie 2–3 prompts de teste realistas — o que um usuário real diria. Compartilhe com o usuário antes de rodar ("Aqui estão os casos de teste que quero tentar. Estão certos, ou quer adicionar mais?"). Salve em `evals/evals.json` (só os prompts por enquanto, sem assertions). Ver `references/schemas.md` para o esquema completo.
 
-```
-Execute this task:
-- Skill path: <path-to-skill>
-- Task: <eval prompt>
-- Input files: <eval files if any, or "none">
-- Save outputs to: <workspace>/iteration-<N>/eval-<ID>/with_skill/outputs/
-- Outputs to save: <what the user cares about — e.g., "the .docx file", "the final CSV">
-```
+### Rodar e avaliar (uma sequência contínua — não pare no meio)
 
-**Baseline run** (same prompt, but the baseline depends on context):
-- **Creating a new skill**: no skill at all. Same prompt, no skill path, save to `without_skill/outputs/`.
-- **Improving an existing skill**: the old version. Before editing, snapshot the skill (`cp -r <skill-path> <workspace>/skill-snapshot/`), then point the baseline subagent at the snapshot. Save to `old_skill/outputs/`.
+Organize os resultados em `<skill-name>-workspace/` como pasta irmã da skill, por iteração (`iteration-1/`, `iteration-2/`…) e por caso (`eval-<ID>/`).
 
-Write an `eval_metadata.json` for each test case (assertions can be empty for now). Give each eval a descriptive name based on what it's testing — not just "eval-0". Use this name for the directory too. If this iteration uses new or modified eval prompts, create these files for each new eval directory — don't assume they carry over from previous iterations.
+**Passo 1 — Dispare todas as execuções em paralelo, no mesmo turno (com-skill E baseline).** Para cada caso, dois subagentes: um com a skill, um sem (baseline). Para skill nova, o baseline é "sem skill nenhuma". Para melhoria de skill existente, faça um snapshot da versão antiga antes de editar e aponte o baseline para o snapshot. Salve as saídas em `iteration-<N>/eval-<ID>/with_skill/outputs/` e `without_skill/outputs/` (ou `old_skill/outputs/`). Escreva um `eval_metadata.json` por caso (assertions podem começar vazias). Dê a cada eval um nome descritivo — use-o como nome do diretório, não só "eval-0".
 
-```json
-{
-  "eval_id": 0,
-  "eval_name": "descriptive-name-here",
-  "prompt": "The user's task prompt",
-  "assertions": []
-}
-```
+**Passo 2 — Enquanto rodam, redija as assertions.** Não espere parado: crie assertions quantitativas e objetivamente verificáveis, com nomes descritivos (elas aparecem no viewer). Skills subjetivas (estilo, design) se avaliam qualitativamente — não force assertion no que precisa de julgamento humano. Atualize os `eval_metadata.json` e o `evals/evals.json`. Explique ao usuário o que ele vai ver no viewer.
 
-### Step 2: While runs are in progress, draft assertions
+**Passo 3 — Capture os dados de tempo na hora.** Quando cada subagente termina, a notificação traz `total_tokens` e `duration_ms`. Salve imediatamente em `timing.json` no diretório da execução — essa é a única oportunidade de capturar esses dados.
 
-Don't just wait for the runs to finish — you can use this time productively. Draft quantitative assertions for each test case and explain them to the user. If assertions already exist in `evals/evals.json`, review them and explain what they check.
+**Passo 4 — Grade, agregue e abra o viewer.** Grade cada execução com `agents/grader.md` (o `grading.json` usa exatamente os campos `text`, `passed`, `evidence` — o viewer depende deles). Para assertions verificáveis por programa, escreva um script em vez de conferir no olho. Agregue com `scripts.aggregate_benchmark` → `benchmark.json`/`benchmark.md` (pass_rate, tempo, tokens, média ± desvio-padrão e delta). Faça a análise com `agents/analyzer.md` (assertions que sempre passam nos dois configs não discriminam nada; evals de alta variância podem ser instáveis; tradeoff tempo/token). Abra o viewer com `eval-viewer/generate_review.py` (use `--static <saída>` quando não houver navegador/tela — o feedback vem como `feedback.json`). **Gere o viewer ANTES de avaliar os resultados você mesmo** — o humano vê os exemplos primeiro. Diga ao usuário: "Abri os resultados — a aba 'Outputs' mostra cada caso para você comentar, a aba 'Benchmark' mostra os números. Quando terminar, me avisa."
 
-Good assertions are objectively verifiable and have descriptive names — they should read clearly in the benchmark viewer so someone glancing at the results immediately understands what each one checks. Subjective skills (writing style, design quality) are better evaluated qualitatively — don't force assertions onto things that need human judgment.
+**Passo 5 — Leia o feedback.** Feedback vazio significa que o usuário achou bom. Concentre as melhorias nos casos com reclamação específica. Encerre o servidor do viewer quando terminar.
 
-Update the `eval_metadata.json` files and `evals/evals.json` with the assertions once drafted. Also explain to the user what they'll see in the viewer — both the qualitative outputs and the quantitative benchmark.
+### Melhorar a skill (o coração do loop)
 
-### Step 3: As runs complete, capture timing data
+1. **Generalize a partir do feedback.** Não faça ajustes miúdos e super-restritivos para passar nos exemplos testados — a skill será usada em muitos prompts diferentes.
+2. **Mantenha o prompt enxuto.** Remova o que não puxa peso.
+3. **Explique o porquê.** Reenquadre MUSTs rígidos com o motivo (ver "Guia de escrita").
+4. **Extraia trabalho repetido para scripts.** Se os 3 casos fizeram o subagente escrever o mesmo helper, escreva o script uma vez, ponha em `scripts/` e mande a skill usá-lo.
 
-When each subagent task completes, you receive a notification containing `total_tokens` and `duration_ms`. Save this data immediately to `timing.json` in the run directory:
+Depois de melhorar: aplique, rode todos os casos de novo numa nova `iteration-<N+1>/` (incluindo baselines), abra o viewer com `--previous-workspace` apontando para a iteração anterior, espere o review, leia o feedback, melhore de novo. Pare quando o usuário disser que está bom, quando o feedback vier vazio, ou quando não houver progresso significativo.
 
-```json
-{
-  "total_tokens": 84852,
-  "duration_ms": 23332,
-  "total_duration_seconds": 23.3
-}
-```
+### Comparação cega (opcional, avançado)
 
-This is the only opportunity to capture this data — it comes through the task notification and isn't persisted elsewhere. Process each notification as it arrives rather than trying to batch them.
+Quando a pergunta for "a nova versão é *realmente* melhor?", use `agents/comparator.md` + `agents/analyzer.md`: um agente independente julga duas saídas sem saber qual é qual. Opcional, exige subagentes, e o review humano geralmente basta.
 
-### Step 4: Grade, aggregate, and launch the viewer
+### Otimização da descrição
 
-Once all runs are done:
+A descrição é o mecanismo de disparo — depois de criar ou melhorar a skill, ofereça otimizar.
 
-1. **Grade each run** — spawn a grader subagent (or grade inline) that reads `agents/grader.md` and evaluates each assertion against the outputs. Save results to `grading.json` in each run directory. The grading.json expectations array must use the fields `text`, `passed`, and `evidence` (not `name`/`met`/`details` or other variants) — the viewer depends on these exact field names. For assertions that can be checked programmatically, write and run a script rather than eyeballing it — scripts are faster, more reliable, and can be reused across iterations.
+**Versão leve (padrão da fábrica):** crie 10 queries realistas — 5 que *devem* disparar e 5 que *não devem* (near-misses: compartilham palavras-chave mas precisam de outra coisa). Teste à mão se a descrição dispara certo. Registre no `registro-skills.md`. Não faça queries óbvias demais nos negativos ("escreva uma função fibonacci" como negativo de uma skill de PDF não testa nada).
 
-2. **Aggregate into benchmark** — run the aggregation script from the skill-creator directory:
-   ```bash
-   python -m scripts.aggregate_benchmark <workspace>/iteration-N --skill-name <name>
-   ```
-   This produces `benchmark.json` and `benchmark.md` with pass_rate, time, and tokens for each configuration, with mean ± stddev and the delta. If generating benchmark.json manually, see `references/schemas.md` for the exact schema the viewer expects.
-Put each with_skill version before its baseline counterpart.
+**Versão completa (só para skills críticas):** 20 queries (10/10), revisão com o usuário via `assets/eval_review.html`, loop automático com `scripts.run_loop` (60% treino / 40% held-out, cada query 3×, até 5 iterações, `best_description` escolhido pelo score de teste). Use o modelo da sessão atual no `--model`. Aplique o resultado e mostre antes/depois com os scores.
 
-3. **Do an analyst pass** — read the benchmark data and surface patterns the aggregate stats might hide. See `agents/analyzer.md` (the "Analyzing Benchmark Results" section) for what to look for — things like assertions that always pass regardless of skill (non-discriminating), high-variance evals (possibly flaky), and time/token tradeoffs.
+**Como o disparo funciona:** o modelo só consulta skills para tarefas que não resolve facilmente sozinho. Queries simples ("leia o arquivo X") não disparam skill mesmo com a descrição perfeita — as queries de eval precisam ser substanciais o bastante para o modelo se beneficiar da skill.
 
-4. **Launch the viewer** with both qualitative outputs and quantitative data:
-   ```bash
-   nohup python <skill-creator-path>/eval-viewer/generate_review.py \
-     <workspace>/iteration-N \
-     --skill-name "my-skill" \
-     --benchmark <workspace>/iteration-N/benchmark.json \
-     > /dev/null 2>&1 &
-   VIEWER_PID=$!
-   ```
-   For iteration 2+, also pass `--previous-workspace <workspace>/iteration-<N-1>`.
+## Fase 6 — Aprovação e instalação (portão do Marcus)
 
-   **Cowork / headless environments:** If `webbrowser.open()` is not available or the environment has no display, use `--static <output_path>` to write a standalone HTML file instead of starting a server. Feedback will be downloaded as a `feedback.json` file when the user clicks "Submit All Reviews". After download, copy `feedback.json` into the workspace directory for the next iteration to pick up.
+**Nada é instalado sem o Marcus ver e aprovar.** O fluxo:
 
-Note: please use generate_review.py to create the viewer; there's no need to write custom HTML.
+1. Apresente ao Marcus: o rascunho, o que a skill faz, onde vai morar (cópia-mãe), o resultado do teste leve (e do eval, se houver) e, se for substituição, a comparação com a antiga.
+2. Com a aprovação, instale no modelo certo (Muse: `~/workspace/custom-skills/`; Claude Code: `~/.claude/skills/`; Hermes: só o que couber em 1 GB, via `scp` byte-exato + verificação de md5; Antigravity: agentes padrão, nunca custom sem avisar o Marcus).
+3. **Cópia-mãe e mapa:** cada skill mora ONDE VAI SER USADA; duplicar só quando dois modelos realmente usam a mesma coisa — aí uma é a cópia-mãe e as outras copiam dela. Registre no `skill-map.yaml` (campos: `name`, `master_owner`, `replicas`, `version`, `last_sync`, `status`, `repo`) e no `registro-skills.md`.
+4. **Verificação pós-instalação:** confirme no disco (md5) + tarefa-prova. Nunca diga "instalado" sem as duas. Monitore o md5 por ~10 min após `scp` para o Hermes (runners órfãos).
+5. **Memória por skill:** guarde a experiência de uso ao lado da skill (`.memory.md` ou entrada no registro) — o que funcionou, o que falhou, quando revisar.
 
-5. **Tell the user** something like: "I've opened the results in your browser. There are two tabs — 'Outputs' lets you click through each test case and leave feedback, 'Benchmark' shows the quantitative comparison. When you're done, come back here and let me know."
+## Fase 7 — Operação contínua (depois de instalada)
 
-### What the user sees in the viewer
+- **Monitoramento:** o `skill-health-monitor` roda a checagem diária (estática + smoke nas críticas). O `skill-sync-bridge` detecta drift entre cópias. Silêncio quando está tudo ok — só log. Alerta urgente só em falha real.
+- **Aposentadoria/substituição:** quando uma skill nova substitui uma antiga, mantenha a antiga até o Marcus decidir. Nunca apague por conta própria.
+- **Revisão:** revisite a skill quando o trabalho mudar. Se o trabalho mudou, a skill muda — ou morre.
 
-The "Outputs" tab shows one test case at a time:
-- **Prompt**: the task that was given
-- **Output**: the files the skill produced, rendered inline where possible
-- **Previous Output** (iteration 2+): collapsed section showing last iteration's output
-- **Formal Grades** (if grading was run): collapsed section showing assertion pass/fail
-- **Feedback**: a textbox that auto-saves as they type
-- **Previous Feedback** (iteration 2+): their comments from last time, shown below the textbox
+## O que NUNCA fazer
 
-The "Benchmark" tab shows the stats summary: pass rates, timing, and token usage for each configuration, with per-eval breakdowns and analyst observations.
-
-Navigation is via prev/next buttons or arrow keys. When done, they click "Submit All Reviews" which saves all feedback to `feedback.json`.
-
-### Step 5: Read the feedback
-
-When the user tells you they're done, read `feedback.json`:
-
-```json
-{
-  "reviews": [
-    {"run_id": "eval-0-with_skill", "feedback": "the chart is missing axis labels", "timestamp": "..."},
-    {"run_id": "eval-1-with_skill", "feedback": "", "timestamp": "..."},
-    {"run_id": "eval-2-with_skill", "feedback": "perfect, love this", "timestamp": "..."}
-  ],
-  "status": "complete"
-}
-```
-
-Empty feedback means the user thought it was fine. Focus your improvements on the test cases where the user had specific complaints.
-
-Kill the viewer server when you're done with it:
-
-```bash
-kill $VIEWER_PID 2>/dev/null
-```
-
----
-
-## Improving the skill
-
-This is the heart of the loop. You've run the test cases, the user has reviewed the results, and now you need to make the skill better based on their feedback.
-
-### How to think about improvements
-
-1. **Generalize from the feedback.** The big picture thing that's happening here is that we're trying to create skills that can be used a million times (maybe literally, maybe even more who knows) across many different prompts. Here you and the user are iterating on only a few examples over and over again because it helps move faster. The user knows these examples in and out and it's quick for them to assess new outputs. But if the skill you and the user are codeveloping works only for those examples, it's useless. Rather than put in fiddly overfitty changes, or oppressively constrictive MUSTs, if there's some stubborn issue, you might try branching out and using different metaphors, or recommending different patterns of working. It's relatively cheap to try and maybe you'll land on something great.
-
-2. **Keep the prompt lean.** Remove things that aren't pulling their weight. Make sure to read the transcripts, not just the final outputs — if it looks like the skill is making the model waste a bunch of time doing things that are unproductive, you can try getting rid of the parts of the skill that are making it do that and seeing what happens.
-
-3. **Explain the why.** Try hard to explain the **why** behind everything you're asking the model to do. Today's LLMs are *smart*. They have good theory of mind and when given a good harness can go beyond rote instructions and really make things happen. Even if the feedback from the user is terse or frustrated, try to actually understand the task and why the user is writing what they wrote, and what they actually wrote, and then transmit this understanding into the instructions. If you find yourself writing ALWAYS or NEVER in all caps, or using super rigid structures, that's a yellow flag — if possible, reframe and explain the reasoning so that the model understands why the thing you're asking for is important. That's a more humane, powerful, and effective approach.
-
-4. **Look for repeated work across test cases.** Read the transcripts from the test runs and notice if the subagents all independently wrote similar helper scripts or took the same multi-step approach to something. If all 3 test cases resulted in the subagent writing a `create_docx.py` or a `build_chart.py`, that's a strong signal the skill should bundle that script. Write it once, put it in `scripts/`, and tell the skill to use it. This saves every future invocation from reinventing the wheel.
-
-This task is pretty important (we are trying to create billions a year in economic value here!) and your thinking time is not the blocker; take your time and really mull things over. I'd suggest writing a draft revision and then looking at it anew and making improvements. Really do your best to get into the head of the user and understand what they want and need.
-
-### The iteration loop
-
-After improving the skill:
-
-1. Apply your improvements to the skill
-2. Rerun all test cases into a new `iteration-<N+1>/` directory, including baseline runs. If you're creating a new skill, the baseline is always `without_skill` (no skill) — that stays the same across iterations. If you're improving an existing skill, use your judgment on what makes sense as the baseline: the original version the user came in with, or the previous iteration.
-3. Launch the reviewer with `--previous-workspace` pointing at the previous iteration
-4. Wait for the user to review and tell you they're done
-5. Read the new feedback, improve again, repeat
-
-Keep going until:
-- The user says they're happy
-- The feedback is all empty (everything looks good)
-- You're not making meaningful progress
-
----
-
-## Advanced: Blind comparison
-
-For situations where you want a more rigorous comparison between two versions of a skill (e.g., the user asks "is the new version actually better?"), there's a blind comparison system. Read `agents/comparator.md` and `agents/analyzer.md` for the details. The basic idea is: give two outputs to an independent agent without telling it which is which, and let it judge quality. Then analyze why the winner won.
-
-This is optional, requires subagents, and most users won't need it. The human review loop is usually sufficient.
-
----
-
-## Description Optimization
-
-The description field in SKILL.md frontmatter is the primary mechanism that determines whether Claude invokes a skill. After creating or improving a skill, offer to optimize the description for better triggering accuracy.
-
-### Step 1: Generate trigger eval queries
-
-Create 20 eval queries — a mix of should-trigger and should-not-trigger. Save as JSON:
-
-```json
-[
-  {"query": "the user prompt", "should_trigger": true},
-  {"query": "another prompt", "should_trigger": false}
-]
-```
-
-The queries must be realistic and something a Claude Code or Claude.ai user would actually type. Not abstract requests, but requests that are concrete and specific and have a good amount of detail. For instance, file paths, personal context about the user's job or situation, column names and values, company names, URLs. A little bit of backstory. Some might be in lowercase or contain abbreviations or typos or casual speech. Use a mix of different lengths, and focus on edge cases rather than making them clear-cut (the user will get a chance to sign off on them).
-
-Bad: `"Format this data"`, `"Extract text from PDF"`, `"Create a chart"`
-
-Good: `"ok so my boss just sent me this xlsx file (its in my downloads, called something like 'Q4 sales final FINAL v2.xlsx') and she wants me to add a column that shows the profit margin as a percentage. The revenue is in column C and costs are in column D i think"`
-
-For the **should-trigger** queries (8-10), think about coverage. You want different phrasings of the same intent — some formal, some casual. Include cases where the user doesn't explicitly name the skill or file type but clearly needs it. Throw in some uncommon use cases and cases where this skill competes with another but should win.
-
-For the **should-not-trigger** queries (8-10), the most valuable ones are the near-misses — queries that share keywords or concepts with the skill but actually need something different. Think adjacent domains, ambiguous phrasing where a naive keyword match would trigger but shouldn't, and cases where the query touches on something the skill does but in a context where another tool is more appropriate.
-
-The key thing to avoid: don't make should-not-trigger queries obviously irrelevant. "Write a fibonacci function" as a negative test for a PDF skill is too easy — it doesn't test anything. The negative cases should be genuinely tricky.
-
-### Step 2: Review with user
-
-Present the eval set to the user for review using the HTML template:
-
-1. Read the template from `assets/eval_review.html`
-2. Replace the placeholders:
-   - `__EVAL_DATA_PLACEHOLDER__` → the JSON array of eval items (no quotes around it — it's a JS variable assignment)
-   - `__SKILL_NAME_PLACEHOLDER__` → the skill's name
-   - `__SKILL_DESCRIPTION_PLACEHOLDER__` → the skill's current description
-3. Write to a temp file (e.g., `/tmp/eval_review_<skill-name>.html`) and open it: `open /tmp/eval_review_<skill-name>.html`
-4. The user can edit queries, toggle should-trigger, add/remove entries, then click "Export Eval Set"
-5. The file downloads to `~/Downloads/eval_set.json` — check the Downloads folder for the most recent version in case there are multiple (e.g., `eval_set (1).json`)
-
-This step matters — bad eval queries lead to bad descriptions.
-
-### Step 3: Run the optimization loop
-
-Tell the user: "This will take some time — I'll run the optimization loop in the background and check on it periodically."
-
-Save the eval set to the workspace, then run in the background:
-
-```bash
-python -m scripts.run_loop \
-  --eval-set <path-to-trigger-eval.json> \
-  --skill-path <path-to-skill> \
-  --model <model-id-powering-this-session> \
-  --max-iterations 5 \
-  --verbose
-```
-
-Use the model ID from your system prompt (the one powering the current session) so the triggering test matches what the user actually experiences.
-
-While it runs, periodically tail the output to give the user updates on which iteration it's on and what the scores look like.
-
-This handles the full optimization loop automatically. It splits the eval set into 60% train and 40% held-out test, evaluates the current description (running each query 3 times to get a reliable trigger rate), then calls Claude to propose improvements based on what failed. It re-evaluates each new description on both train and test, iterating up to 5 times. When it's done, it opens an HTML report in the browser showing the results per iteration and returns JSON with `best_description` — selected by test score rather than train score to avoid overfitting.
-
-### How skill triggering works
-
-Understanding the triggering mechanism helps design better eval queries. Skills appear in Claude's `available_skills` list with their name + description, and Claude decides whether to consult a skill based on that description. The important thing to know is that Claude only consults skills for tasks it can't easily handle on its own — simple, one-step queries like "read this PDF" may not trigger a skill even if the description matches perfectly, because Claude can handle them directly with basic tools. Complex, multi-step, or specialized queries reliably trigger skills when the description matches.
-
-This means your eval queries should be substantive enough that Claude would actually benefit from consulting a skill. Simple queries like "read file X" are poor test cases — they won't trigger skills regardless of description quality.
-
-### Step 4: Apply the result
-
-Take `best_description` from the JSON output and update the skill's SKILL.md frontmatter. Show the user before/after and report the scores.
-
----
-
-### Package and Present (only if `present_files` tool is available)
-
-Check whether you have access to the `present_files` tool. If you don't, skip this step. If you do, package the skill and present the .skill file to the user:
-
-```bash
-python -m scripts.package_skill <path/to/skill-folder>
-```
-
-After packaging, direct the user to the resulting `.skill` file path so they can install it.
-
----
-
-## Claude.ai-specific instructions
-
-In Claude.ai, the core workflow is the same (draft → test → review → improve → repeat), but because Claude.ai doesn't have subagents, some mechanics change. Here's what to adapt:
-
-**Running test cases**: No subagents means no parallel execution. For each test case, read the skill's SKILL.md, then follow its instructions to accomplish the test prompt yourself. Do them one at a time. This is less rigorous than independent subagents (you wrote the skill and you're also running it, so you have full context), but it's a useful sanity check — and the human review step compensates. Skip the baseline runs — just use the skill to complete the task as requested.
-
-**Reviewing results**: If you can't open a browser (e.g., Claude.ai's VM has no display, or you're on a remote server), skip the browser reviewer entirely. Instead, present results directly in the conversation. For each test case, show the prompt and the output. If the output is a file the user needs to see (like a .docx or .xlsx), save it to the filesystem and tell them where it is so they can download and inspect it. Ask for feedback inline: "How does this look? Anything you'd change?"
-
-**Benchmarking**: Skip the quantitative benchmarking — it relies on baseline comparisons which aren't meaningful without subagents. Focus on qualitative feedback from the user.
-
-**The iteration loop**: Same as before — improve the skill, rerun the test cases, ask for feedback — just without the browser reviewer in the middle. You can still organize results into iteration directories on the filesystem if you have one.
-
-**Description optimization**: This section requires the `claude` CLI tool (specifically `claude -p`) which is only available in Claude Code. Skip it if you're on Claude.ai.
-
-**Blind comparison**: Requires subagents. Skip it.
-
-**Packaging**: The `package_skill.py` script works anywhere with Python and a filesystem. On Claude.ai, you can run it and the user can download the resulting `.skill` file.
-
-**Updating an existing skill**: The user might be asking you to update an existing skill, not create a new one. In this case:
-- **Preserve the original name.** Note the skill's directory name and `name` frontmatter field -- use them unchanged. E.g., if the installed skill is `research-helper`, output `research-helper.skill` (not `research-helper-v2`).
-- **Copy to a writeable location before editing.** The installed skill path may be read-only. Copy to `/tmp/skill-name/`, edit there, and package from the copy.
-- **If packaging manually, stage in `/tmp/` first**, then copy to the output directory -- direct writes may fail due to permissions.
-
----
-
-## Cowork-Specific Instructions
-
-If you're in Cowork, the main things to know are:
-
-- You have subagents, so the main workflow (spawn test cases in parallel, run baselines, grade, etc.) all works. (However, if you run into severe problems with timeouts, it's OK to run the test prompts in series rather than parallel.)
-- You don't have a browser or display, so when generating the eval viewer, use `--static <output_path>` to write a standalone HTML file instead of starting a server. Then proffer a link that the user can click to open the HTML in their browser.
-- For whatever reason, the Cowork setup seems to disincline Claude from generating the eval viewer after running the tests, so just to reiterate: whether you're in Cowork or in Claude Code, after running tests, you should always generate the eval viewer for the human to look at examples before revising the skill yourself and trying to make corrections, using `generate_review.py` (not writing your own boutique html code). Sorry in advance but I'm gonna go all caps here: GENERATE THE EVAL VIEWER *BEFORE* evaluating inputs yourself. You want to get them in front of the human ASAP!
-- Feedback works differently: since there's no running server, the viewer's "Submit All Reviews" button will download `feedback.json` as a file. You can then read it from there (you may have to request access first).
-- Packaging works — `package_skill.py` just needs Python and a filesystem.
-- Description optimization (`run_loop.py` / `run_eval.py`) should work in Cowork just fine since it uses `claude -p` via subprocess, not a browser, but please save it until you've fully finished making the skill and the user agrees it's in good shape.
-- **Updating an existing skill**: The user might be asking you to update an existing skill, not create a new one. Follow the update guidance in the claude.ai section above.
-
----
-
-## Reference files
-
-The agents/ directory contains instructions for specialized subagents. Read them when you need to spawn the relevant subagent.
-
-- `agents/grader.md` — How to evaluate assertions against outputs
-- `agents/comparator.md` — How to do blind A/B comparison between two outputs
-- `agents/analyzer.md` — How to analyze why one version beat another
-
-The references/ directory has additional documentation:
-- `references/schemas.md` — JSON structures for evals.json, grading.json, etc.
-
----
-
-Repeating one more time the core loop here for emphasis:
-
-- Figure out what the skill is about
-- Draft or edit the skill
-- Run claude-with-access-to-the-skill on test prompts
-- With the user, evaluate the outputs:
-  - Create benchmark.json and run `eval-viewer/generate_review.py` to help the user review them
-  - Run quantitative evals
-- Repeat until you and the user are satisfied
-- Package the final skill and return it to the user.
-
-Please add steps to your TodoList, if you have such a thing, to make sure you don't forget. If you're in Cowork, please specifically put "Create evals JSON and run `eval-viewer/generate_review.py` so human can review test cases" in your TodoList to make sure it happens.
-
-Good luck!
+- **Nunca instalar sem aprovação do Marcus** — nem rascunho "só para testar" em produção.
+- **Nunca criar duplicata sem checar o inventário** — fundir antes de criar.
+- **Nunca pedir ao Hermes para reproduzir arquivo grande pela ponte** — o modelo reescreve e corrompe; arquivo grande vai por `scp` byte-exato.
+- **Nunca dizer "instalado" sem verificação no disco + tarefa-prova.**
+- **Nunca reenviar uma tarefa sem conferir no disco o que aconteceu com a anterior** — `timeout` e `failed` na ponte NÃO significam que nada foi feito.
+- **Nunca inventar procedimento, API, número de versão ou preço sem fonte** — regra sem fonte é apagada.
+- **Nunca incluir leitura de chaves, segredos ou dados privados numa skill** — nem `.env`, nem `~/.ssh`, nem `allowed-tools` pré-aprovando comandos não auditados.
+- **Nunca criar agente custom no Antigravity sem avisar o Marcus** — custom queima ~4× a cota do plano Starter grátis.
+- **Nunca subir documento de trabalho sensível para serviço externo** (NotebookLM, Google etc.) durante a pesquisa ou o teste.
+- **Nunca escrever a skill em inglês** — o padrão da fábrica é pt-BR (salvo citação literal).
+- **Nunca prometer eval completo para toda skill** — a escada de testes existe para economizar tokens; eval com baseline é só para a mais promissora.
+- **Nunca gerar o viewer depois de avaliar sozinho** — o humano vê os exemplos primeiro.
+
+## Erros comuns
+
+- **Descrição só com "o que faz"** — a skill não dispara. Corrija com gatilhos + exclusões (Padrão 1).
+- **SKILL.md com mais de 500 linhas sem camada extra** — divida em `references/` com ponteiros de quando ler.
+- **Código inline que deveria ser script** — se o procedimento se repete em 2+ casos de teste, vire script em `scripts/`.
+- **Assertion que sempre passa** — não discrimina nada e cria falsa confiança. Use `nao_deve_conter` forte.
+- **Testar em produção em vez de fixture isolada** — use `_sync-test` / `_health-test` e limpe depois.
+- **Overfit nos casos de teste** — a skill passa nos 3 casos e falha no 4º uso real. Generalize.
+- **Esquecer o `timing.json`** — os dados de tokens/duração só chegam na notificação de conclusão; depois, não há como recuperar.
+- **`version:` no frontmatter** — o validador oficial rejeita. Versão vai no banner + mapa.
+- **Dizer que o eval "provou" que a skill é boa com 1 caso só** — 2–3 casos no mínimo, e baseline em paralelo.
+
+## Fechamento (resposta ao usuário)
+
+Ao terminar um rascunho ou uma melhoria, responda em pt-BR, curto, com: o que foi criado/mudado, onde está o rascunho, o resultado do teste leve (passou/falhou, com números), e o que falta (aprovação do Marcus). Nunca recapitule os passos.
+
+## Decisões registradas
+
+1. **09/12/2026 — Rascunho v2.0 da fábrica.** Adaptação da `skill-creator` oficial (idêntica à instalada) ao padrão da fábrica, a partir do estudo `estudo-skills-anthropic-claude.md`. Mantido o motor de evals; adicionados os portões da fábrica. Aguardando aprovação do Marcus para substituir a instalada.
+2. **09/12/2026 — Versão fora do frontmatter.** `version:` não vai no frontmatter (o `quick_validate.py` oficial rejeita a chave); vive no banner + `skill-map.yaml`.
+3. **09/12/2026 — Escada de testes.** Eval com baseline só para a mais promissora; o padrão da fábrica é o teste leve (papel → smoke → canônico YAML).
+4. **09/12/2026 — Nome preservado.** O `name` continua `skill-creator` — é uma atualização da skill instalada, não uma skill nova.
+
+## Padrão mínimo de documento (obrigatório)
+
+Todo documento ou planilha produzido com esta skill segue o padrão mínimo: título, caixa padronizada, fórmulas `.xlsx` com vírgula (nunca `;`), totais presentes e conferidos por recálculo no LibreOffice antes de entregar. Gerar ≠ entregar; conferir ≠ opcional.

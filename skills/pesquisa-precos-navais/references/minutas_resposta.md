@@ -16,7 +16,7 @@ minuta. Índice:
 
 ## 1. O que é "mensagem pendente de resposta"
 
-É toda manifestação de fornecedor — ou de unidade interna do órgão — recebida no lote que
+É toda manifestação de fornecedor — ou de OM interna — recebida no lote que
 **exige um ato de resposta da Administração** e para a qual **não há, no próprio
 lote, e-mail posterior do órgão que a responda**.
 
@@ -55,7 +55,7 @@ recebimento. Nunca deduza `requer_resposta` só a partir da categoria.
 | **P7** | Vício formal ou inconsistência na proposta | falta CNPJ/data/responsável/endereço; `unit × qtde ≠ total`; item sem unidade |
 | **P8** | Proposta com validade vencida / desatualizada | orçamento antigo reapresentado; validade expirada |
 | **P9** | Pedido de informação sigilosa ou que fira a isonomia | "qual o valor estimado?", "quanto os concorrentes cotaram?", "qual o teto?" |
-| **P10** | Cadastro / habilitação / catalogação | SICAF, cadastro de fornecedores, "como me cadastro para fornecer", "como participo do pregão" |
+| **P10** | Cadastro / habilitação / catalogação | SICAF, CODEMP, "como me cadastro para fornecer", "como participo do pregão" |
 
 Toda pendência recebe ainda:
 
@@ -66,7 +66,7 @@ Toda pendência recebe ainda:
   no primeiro expediente disponível (Baixa). É prazo de gestão interna sugerido,
   não prazo legal — descreva-o como tal.
 - **Providência**: o que a Administração precisa fazer além de responder
-  (ex.: consultar a unidade requisitante, retificar a planilha, registrar nos autos).
+  (ex.: consultar a OM requisitante, retificar a planilha, registrar nos autos).
 
 ---
 
@@ -139,9 +139,9 @@ A/C do Sr(a). <responsável, se identificado>
 Respeitosamente,
 
 <POSTO/GRADUAÇÃO NOME COMPLETO>
-<Função — ex.: Encarregado da Divisão de Compras>
-<Órgão — ex.: Centro de Compras>
-<contato> — <e-mail institucional>
+<Função — ex.: Encarregado da Divisão de Sobressalentes>
+<Organização Militar — ex.: Centro de Obtenção da Marinha no Rio de Janeiro>
+<telefone> — <e-mail institucional>
 ```
 
 Notas de forma:
@@ -170,14 +170,15 @@ citação errada.
 | IN SEGES/ME nº 65/2021, art. 4º | Condições comerciais a observar: prazos e locais de entrega, quantidade, formas e prazos de pagamento, fretes, garantias, marcas e modelos — base para P4 |
 | IN SEGES/ME nº 65/2021, art. 5º, IV | Pesquisa direta com no mínimo 3 fornecedores, mediante solicitação formal por ofício ou e-mail; orçamentos não obtidos com mais de 6 meses de antecedência da divulgação do edital — base para P8 |
 | IN SEGES/ME nº 65/2021, art. 5º, § 2º, I | Prazo de resposta compatível com a complexidade do objeto — base para P2 |
-| IN SEGES/ME nº 65/2021, art. 5º, § 2º, II | Requisitos da proposta formal: descrição do objeto, valor unitário e total; identificação fiscal; endereços físico e eletrônico e contato; data de emissão; nome completo e identificação do responsável — base para P7 |
+| IN SEGES/ME nº 65/2021, art. 5º, § 2º, II | Requisitos da proposta formal: descrição do objeto, valor unitário e total; CPF/CNPJ; endereços físico e eletrônico e telefone; data de emissão; nome completo e identificação do responsável — base para P7 |
 | IN SEGES/ME nº 65/2021, art. 5º, § 2º, III | Dever de informar aos fornecedores as características da contratação do art. 4º — base para P1 e P4 |
 | IN SEGES/ME nº 65/2021, art. 5º, § 2º, IV | Registro nos autos da relação de fornecedores consultados que não enviaram propostas — base para P6 |
 | IN SEGES/ME nº 65/2021, art. 6º, caput e § 4º | Média, mediana ou menor valor sobre três ou mais preços; desconsideração de valores inexequíveis, inconsistentes ou excessivamente elevados; análise crítica quando houver grande variação — base para P7 |
 | IN SEGES/ME nº 65/2021, art. 10 | Orçamento estimado pode ter caráter sigiloso, desde que justificado — base para P9 |
 | Lei nº 9.784/1999, art. 2º | Processo administrativo federal: legalidade, finalidade, motivação, razoabilidade, interesse público — fundamento residual de qualquer resposta administrativa |
 
-Quando a dúvida envolver catalogação (PI/NSN/código interno), remeta à unidade
+Quando o material for de aplicação militar-naval e a dúvida envolver catalogação
+(PI/NSN/CODEMP), remeta ao Sistema de Abastecimento da Marinha (SAbM) e à OM
 responsável pela catalogação, sem citar dispositivo de que não se tenha certeza.
 
 ---
@@ -203,7 +204,7 @@ moldura (1, 4, 5, 6 e fecho) é sempre a da Seção 4.
 > com vistas à melhor caracterização das condições comerciais praticadas.
 
 *Providência interna obrigatória:* replicar o esclarecimento aos demais
-fornecedores consultados (isonomia). Se a resposta técnica depender da unidade
+fornecedores consultados (isonomia). Se a resposta técnica depender da OM
 requisitante, a minuta deve ser precedida de consulta interna — sinalize isso na
 coluna "Providência" do quadro-resumo.
 
@@ -340,7 +341,7 @@ indique qual dos dois números a Administração considera correto.
 | "Não podemos passar essa informação" | "Não é possível atender à solicitação, uma vez que <motivo>" |
 | "Obrigado pelo retorno!" | "Acusamos o recebimento" |
 | "Qualquer coisa é só chamar" | "Colocamo-nos à disposição para os esclarecimentos necessários" |
-| "A gente vai analisar" | "A análise será realizada por esta <Divisão>" |
+| "A gente vai analisar" | "A análise será realizada por esta <OM/Divisão>" |
 | "Seu preço ficou alto" | *(não escrever — vedado induzir preço)* |
 | "Vocês serão contratados" / "com certeza compraremos" | *(não escrever — vedado gerar expectativa)* |
 

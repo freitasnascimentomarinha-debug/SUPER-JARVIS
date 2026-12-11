@@ -1,68 +1,67 @@
 ---
 name: "relatorio-itens-sisapobt-modelo-proposta"
-description: "Gera o relatório de itens (.xlsx e .docx) cruzando o relatório de consulta em lote da base de materiais com o modelo de proposta — um modelo de proposta enriquecido para acompanhar a pesquisa de preços e compor o termo de referência."
+description: "Gera o Relatório de Itens (.xlsx e .docx) cruzando o SisApObt (Consulta em Lote) com o Modelo de Proposta/Segmentação — um 'novo Modelo de Proposta' enriquecido para acompanhar a Pesquisa de Preços e compor o TR."
 ---
 
-# Relatório de Itens — consulta em lote × modelo de proposta
+# Relatório de Itens — SisApObt x Modelo de Proposta
 
 ## Quando usar
 
-Use esta skill sempre que o usuário enviar (1) um relatório de **consulta em lote** da base oficial de materiais (`.txt`, formato "resultado de consulta em lote por código de estoque") e (2) um **modelo de proposta** (`.xlsx`) do mesmo pregão, e pedir para cruzar/mesclar as duas fontes num relatório de itens em Excel e Word — inclusive quando o pedido for descrito como "um novo modelo de proposta", "relatório amigável dos itens", "relatório para a pesquisa de preços" ou "insumo para o termo de referência".
+Use esta skill sempre que o usuário enviar (1) um relatório **SisApObt — Consulta em Lote** (`.txt`, formato "RESULTADO LOTE CONSULTA PI (SINGRA)") e (2) um **Modelo de Proposta** (`.xlsx` do COMRJ/COPAB/CMM) do mesmo pregão, e pedir para cruzar/mesclar as duas fontes num relatório de itens em Excel e Word — inclusive quando o pedido for descrito como "um novo Modelo de Proposta", "relatório amigável dos itens", "relatório para a Pesquisa de Preços" ou "insumo para o TR".
 
-O relatório resultante é, na prática, um modelo de proposta enriquecido: mantém a identidade e a ordem dos itens do modelo de proposta original, mas cada item passa a trazer também as características técnicas e as observações históricas da base de consulta, lado a lado com os dados de obtenção (quantidade, UF, empresas aptas).
-
-> Adapte as âncoras literais dos scripts (`Código informado:`, `INFORMAÇÕES BÁSICAS`, `CARACTERÍSTICAS:`, `OBSERVAÇÕES:`, etc.) ao formato exato do relatório de consulta do seu sistema — acentos, maiúsculas e separadores variam entre sistemas.
+O relatório resultante é, na prática, um Modelo de Proposta enriquecido: mantém a identidade e a ordem dos itens do Modelo de Proposta original, mas cada item passa a trazer também as características técnicas (FIIG) e as observações históricas do SisApObt, lado a lado com os dados de obtenção (quantidade, UF, empresas aptas).
 
 ## Pipeline (4 passos)
 
 ### Passo 0 — Categorização (pré-requisito)
 
-Esta skill **depende** da saída da etapa de segmentação/categorização do modelo de proposta. Rode-a primeiro sobre o modelo de proposta do mesmo pregão para obter `itens_classificados.json` (ou a planilha de segmentação, que contém os mesmos dados). Se o usuário já tiver enviado esse `.xlsx`/json antes, reaproveite — não reprocessar do zero à toa.
+Esta skill **depende** da saída da skill `segmentacao-modelo-proposta`. Rode-a primeiro sobre o Modelo de Proposta do mesmo pregão para obter `itens_classificados.json` (ou o `.xlsx` de Segmentação, que contém os mesmos dados). Se o usuário já tiver enviado esse `.xlsx`/json antes, reaproveite — não reprocessar do zero à toa.
 
-A cada item, o `itens_classificados.json` traz: `item`, `numero_estoque` (= nº de estoque), `nomenclatura`, `unidade`, `quantidade`, `categoria`, `criticidade`, `empresas` (lista de `razao_social`/`email`/`cod_fornecedor`/`referencia`).
+A cada item, o `itens_classificados.json` traz: `item`, `numero_estoque` (=PI), `nomenclatura`, `unidade`, `quantidade`, `categoria`, `criticidade`, `empresas` (lista de `razao_social`/`email`/`codemp`/`referencia`).
 
-### Passo 1 — Parsear a consulta em lote
+### Passo 1 — Parsear o SisApObt
 
-O `.txt` da consulta em lote traz, por nº de estoque, um bloco com `INFORMAÇÕES BÁSICAS` (nº de estoque, NSN, nomes), `CARACTERÍSTICAS` (cada uma com Nome + Definição + Valor) e `OBSERVAÇÕES` (texto livre, pode ser longo). O relatório final:
+O `.txt` do SisApObt traz, por PI, um bloco com `INFORMACOES BASICAS` (PI, NSN, nomes), `CARACTERISTICAS` (cada uma com Nome + Definição + Valor) e `OBSERVACOES` (texto livre, pode ser longo). O relatório final:
 - **elimina a Definição**, mantém só `característica: valor`;
-- **mantém a Observação por completo** (a menos que o usuário peça para tirar — se não estiver claro, pergunte antes de decidir);
-- ignora nºs de estoque com `Status: erro` (não localizados na base) — mas o relatório final precisa continuar mostrando esses itens, só que sinalizados, nunca omitidos.
+- **mantém a Observação por completo** (a menos que o usuário peça para tirar — já aconteceu de pedir para eliminar e depois pedir de volta; pergunte se não estiver claro);
+- ignora PIs com `Status: erro` (não localizados na base) — mas o relatório final precisa continuar mostrando esses itens, só que sinalizados, nunca omitidos.
 
-Use `scripts/parse_consulta_lote.py`:
+Use `scripts/parse_sisapobt.py`:
 
 ```bash
-python3 scripts/parse_consulta_lote.py ConsultaLote.txt consulta_lote.json
+python3 scripts/parse_sisapobt.py SisApObt_ConsultaLote.txt sisapobt.json
 ```
 
-O script imprime quantos nºs de estoque foram encontrados e lista os erros (não localizados) — confira essa lista com o usuário antes de seguir, pois normalmente ele já sabe quais têm problema (verificação pendente junto ao órgão que mantém a base) e espera vê-los destacados no relatório.
+O script imprime quantos PIs foram encontrados e lista os erros (PIs não localizados) — confira essa lista com o usuário antes de seguir, pois normalmente ele já sabe quais PIs têm problema (verificação pendente junto ao órgão que mantém a base, ex.: DAbM) e espera vê-los destacados no relatório.
 
 ### Passo 2 — Cruzar as duas fontes
 
-Use `scripts/build_merge.py`, que casa cada item do modelo de proposta com seu registro da consulta **pelo nº de estoque** (`numero_estoque` no itens_classificados = `código informado` na consulta — não confundir com o NSN de 13 dígitos, que é outro campo):
+Use `scripts/build_merge.py`, que casa cada item do Modelo de Proposta com seu registro do SisApObt **pelo PI** (`numero_estoque` no itens_classificados = `PI informado` no SisApObt — não confundir com o NSN de 13 dígitos, que é outro campo):
 
 ```bash
-python3 scripts/build_merge.py itens_classificados.json consulta_lote.json merged.json
+python3 scripts/build_merge.py itens_classificados.json sisapobt.json merged.json
 ```
 
-Este passo já elimina a redundância entre as fontes (nomenclatura/unidade/quantidade vêm só do modelo de proposta; características/observação vêm só da consulta) e ordena os itens pela sequência original do modelo de proposta (`item` 1, 2, 3…) — **não** agrupar por categoria a menos que o usuário peça explicitamente; a ordem original do modelo de proposta é o padrão, com a categoria apenas como campo informativo em cada item.
+Este passo já elimina a redundância entre as fontes (nomenclatura/unidade/quantidade vêm só do Modelo de Proposta; características/observação vêm só do SisApObt) e ordena os itens pela sequência original do Modelo de Proposta (`item` 1, 2, 3…) — **não** agrupar por categoria a menos que o usuário peça explicitamente; da última vez que essa skill rodou, o usuário pediu inicialmente agrupamento por categoria e depois voltou atrás, preferindo a ordem original do Modelo de Proposta com a categoria apenas como campo informativo em cada item.
 
-Sempre confira a integridade do cruzamento antes de seguir: `total de itens do modelo de proposta` = `itens com match` + `itens sem dados da consulta`, e a lista de "sem dados da consulta" deve bater exatamente com os nºs de estoque que deram erro no passo 1.
+Sempre confira a integridade do cruzamento antes de seguir: `total de itens do Modelo de Proposta` = `itens com match` + `itens sem SisApObt`, e a lista de "sem SisApObt" deve bater exatamente com os PIs que deram erro no passo 1.
 
 ### Passo 3 — Gerar o Excel
 
-Use `scripts/build_relatorio_xlsx.py` (openpyxl). Duas abas: RESUMO (contagem por categoria via `COUNTIF`, total de itens sem dados da consulta) e ITENS (uma linha por item, colunas: ITEM, Nº ESTOQUE, NSN, NOMENCLATURA, CATEGORIA, CRITICIDADE, CARACTERÍSTICAS, OBSERVAÇÃO, QUANTIDADE, UF, RAZÃO SOCIAL, CÓD. FORNECEDOR, REFERÊNCIA/PN — características/observação/empresas em múltiplas linhas dentro da célula, alinhadas quando há mais de uma empresa).
+Use `scripts/build_relatorio_xlsx.py` (openpyxl). Duas abas: RESUMO (contagem por categoria via `COUNTIF`, total de itens sem SisApObt) e ITENS (uma linha por item, colunas: ITEM, Nº ESTOQUE/PI, NSN, NOMENCLATURA, CATEGORIA, CRITICIDADE, CARACTERÍSTICAS, OBSERVAÇÃO, QUANTIDADE, UF, RAZÃO SOCIAL, CODEMP, REFERÊNCIA/PN — características/observação/empresas em múltiplas linhas dentro da célula, alinhadas quando há mais de uma empresa).
 
 ```bash
 python3 scripts/build_relatorio_xlsx.py merged.json Relatorio_Itens_<PROCESSO>.xlsx
+python3 /mnt/skills/public/xlsx/scripts/recalc.py Relatorio_Itens_<PROCESSO>.xlsx
 ```
 
-Depois, recalcule as fórmulas do `.xlsx` com uma ferramenta de recálculo de planilhas e confirme zero erros.
+Confirme `status: success` e `total_errors: 0`.
 
 ### Passo 4 — Gerar o Word ("amigável")
 
-Use `scripts/build_relatorio_docx.js` (docx-js). Capa com identificação do pregão e total de itens, depois um "cartão" por item (título com item+nomenclatura, nº de estoque/NSN/categoria/criticidade, e nesta ordem: **1) Dados de obtenção do modelo de proposta** — quantidade/UF e tabela Razão Social/Cód. fornecedor/Referência — **2) Características da consulta** em tabela **3) Observação da consulta** em bloco de texto), ~2 itens por página (varia com o tamanho do conteúdo).
+Use `scripts/build_relatorio_docx.js` (docx-js). Capa com identificação do pregão e total de itens, depois um "cartão" por item (título com item+nomenclatura, PI/NSN/categoria/criticidade, e nesta ordem: **1) Dados de obtenção do Modelo de Proposta** — quantidade/UF e tabela Razão Social/CODEMP/Referência — **2) Características do SisApObt** em tabela **3) Observação do SisApObt** em bloco de texto), ~2 itens por página (varia com o tamanho do conteúdo).
 
-**A ordem dos blocos dentro do item importa**: dados de obtenção do modelo de proposta vêm ANTES das informações da consulta — o código do fornecedor/referência, que é o que a empresa usa para se identificar, precisa aparecer primeiro.
+**A ordem dos blocos dentro do item importa**: dados de obtenção do Modelo de Proposta vêm ANTES das informações do SisApObt — foi um ajuste pedido explicitamente pelo usuário (o CODEMP/PN, que é o que a empresa usa para se identificar, precisa aparecer primeiro).
 
 ```bash
 node scripts/build_relatorio_docx.js merged.json Relatorio_Itens_<PROCESSO>.docx
@@ -70,28 +69,27 @@ node scripts/build_relatorio_docx.js merged.json Relatorio_Itens_<PROCESSO>.docx
 
 ## Verificação obrigatória antes de entregar
 
-1. **Sanitize sempre caracteres de controle** (`\x00-\x08`, `\x0b`, `\x0c`, `\x0e-\x1f`) — o texto de observação da base de consulta é colado de sistemas legados e costuma trazer bytes de controle soltos que quebram tanto o XML do `.docx` quanto o `.xlsx`. Os três scripts já fazem essa limpeza (na leitura do `.txt`, na escrita das células e nos dados antes de montar o `.docx`), não remova essa etapa.
+1. **Sanitize sempre caracteres de controle** (`\x00-\x08`, `\x0b`, `\x0c`, `\x0e-\x1f`) — o texto de Observação do SisApObt é colado de sistemas legados e costuma trazer bytes de controle soltos que quebram tanto o XML do `.docx` quanto o `.xlsx`. Os três scripts já fazem essa limpeza (na leitura do `.txt`, na escrita das células e nos dados antes de montar o `.docx`), não remova essa etapa.
 2. Depois de gerar o `.docx`, valide o XML antes de tentar converter para PDF: `unzip -p arquivo.docx word/document.xml | python3 -c "import sys,xml.dom.minidom as m; m.parseString(sys.stdin.buffer.read()); print('XML OK')"`. Um `.docx` com XML inválido falha na conversão com "source file could not be loaded", sem dizer o motivo real.
-3. Recalcule as fórmulas do `.xlsx` e confirme zero erros.
-4. Renderize 2-3 páginas do `.docx` em imagem (`soffice --headless --convert-to pdf` + `pdftoppm -jpeg -r 100`) e confira visualmente: ordem dos blocos, item sem dados da consulta aparecendo com o aviso em vermelho, tabelas não estourando a largura da página.
-5. Confira que os nºs de estoque sem dados da consulta aparecem nos dois arquivos com o aviso "Item não localizado na base de consulta (em verificação junto ao órgão responsável)" — nunca omitir esses itens.
+3. Rode o `recalc.py` no `.xlsx` e confirme `total_errors: 0`.
+4. Renderize 2-3 páginas do `.docx` em imagem (`soffice --headless --convert-to pdf` + `pdftoppm -jpeg -r 100`) e confira visualmente: ordem dos blocos, item sem SisApObt aparecendo com o aviso em vermelho, tabelas não estourando a largura da página.
+5. Confira que os PIs sem SisApObt aparecem nos dois arquivos com o aviso "Item não localizado na base SisApObt (em verificação junto à [órgão])" — nunca omitir esses itens.
 
 ## Entrega
 
-Nomeie `Relatorio_Itens_<PROCESSO>.xlsx` e `Relatorio_Itens_<PROCESSO>.docx` (ex.: `Relatorio_Itens_00000.xlsx`). Entregue os dois arquivos juntos — o Excel é a base editável/reaproveitável para montar o termo de referência depois, o Word é a versão amigável para acompanhar a pesquisa de preços. Relate ao usuário: total de itens, quantos ficaram sem correspondência na consulta (com a lista de nºs de estoque) e um lembrete de que a categoria de cada item vem da planilha de segmentação já entregue.
+Nomeie `Relatorio_Itens_<PROCESSO>.xlsx` e `Relatorio_Itens_<PROCESSO>.docx` (ex.: `Relatorio_Itens_90158.xlsx`). Entregue os dois arquivos juntos — o Excel é a base editável/reaproveitável para montar o TR depois, o Word é a versão amigável para acompanhar a Pesquisa de Preços. Relate ao usuário: total de itens, quantos ficaram sem correspondência no SisApObt (com a lista de PIs) e um lembrete de que a categoria de cada item vem da Planilha de Segmentação já entregue.
 
 ## Scripts
 
-### scripts/parse_consulta_lote.py
+### scripts/parse_sisapobt.py
 
 ```python
 #!/usr/bin/env python3
-"""Parseia o relatório de consulta em lote da base de materiais em JSON
-estruturado por nº de estoque.
+"""Parseia o relatório SisApObt (Consulta em Lote) em JSON estruturado por PI.
 
-Mantém: nº de estoque, NSN, Nome Português, Nome Coloquial, Nome Original,
+Mantém: PI, NSN, Nome Português, Nome Coloquial, Nome Original,
 características (nome + valor, SEM Definição), status, e o texto integral
-de OBSERVAÇÕES.
+de OBSERVACOES.
 """
 import json
 import re
@@ -105,22 +103,22 @@ def parse(path):
         text = f.read()
     text = ILLEGAL_XML_CHARS_RE.sub("", text)
 
-    # Divide em blocos por nº de estoque, usando "Código informado:" como âncora
-    blocks = re.split(r"\n(?=------------------------------------------------------------\nCódigo informado:)", text)
+    # Divide em blocos por PI, usando "PI informado:" como âncora
+    blocks = re.split(r"\n(?=------------------------------------------------------------\nPI informado:)", text)
     registros = {}
     erros = []
     for block in blocks:
-        m = re.search(r"Código informado:\s*(\S+)", block)
+        m = re.search(r"PI informado:\s*(\S+)", block)
         if not m:
             continue
-        codigo = m.group(1).strip()
+        pi = m.group(1).strip()
         status_m = re.search(r"Status:\s*(.+)", block)
         status = status_m.group(1).strip() if status_m else ""
         msg_m = re.search(r"Mensagem:\s*(.+)", block)
         msg = msg_m.group(1).strip() if msg_m else ""
 
         if status.lower() != "encontrado":
-            erros.append({"codigo_estoque": codigo, "status": status, "mensagem": msg})
+            erros.append({"pi": pi, "status": status, "mensagem": msg})
             continue
 
         def campo(nome):
@@ -132,17 +130,17 @@ def parse(path):
         nome_col = campo("Nome Coloquial")
         nome_orig = campo("Nome Original")
 
-        # Características: bloco entre "CARACTERÍSTICAS:" e "OBSERVAÇÕES:" (ou fim)
+        # Características: bloco entre "CARACTERISTICAS:" e "OBSERVACOES:" (ou fim)
         carac_m = re.search(
-            r"CARACTERÍSTICAS:(.*?)(?=\nOBSERVAÇÕES:|\n======================================================================\s*$|\Z)",
+            r"CARACTERISTICAS:(.*?)(?=\nOBSERVACOES:|\n======================================================================\s*$|\Z)",
             block, re.S,
         )
         caracteristicas = []
         if carac_m:
             carac_text = carac_m.group(1)
-            if "Nenhuma característica cadastrada" not in carac_text:
+            if "Nenhuma caracteristica cadastrada" not in carac_text:
                 for item_m in re.finditer(
-                    r"^\s*\d+\.\s*(.+?)\s*\n\s*Definição:.*?\n\s*Valor:\s*(.*?)\s*$",
+                    r"^\s*\d+\.\s*(.+?)\s*\n\s*Definicao:.*?\n\s*Valor:\s*(.*?)\s*$",
                     carac_text, re.M,
                 ):
                     nome_c = item_m.group(1).strip()
@@ -151,8 +149,8 @@ def parse(path):
                     if valor_c:
                         caracteristicas.append({"caracteristica": nome_c, "valor": valor_c})
 
-        # Observações: tudo depois de "OBSERVAÇÕES:" até o fim do bloco
-        obs_m = re.search(r"OBSERVAÇÕES:\s*\n(.*)\Z", block, re.S)
+        # Observações: tudo depois de "OBSERVACOES:" até o fim do bloco
+        obs_m = re.search(r"OBSERVACOES:\s*\n(.*)\Z", block, re.S)
         observacao = ""
         if obs_m:
             obs_text = obs_m.group(1)
@@ -161,8 +159,8 @@ def parse(path):
                 lines.pop()
             observacao = "\n".join(lines).strip()
 
-        registros[codigo] = {
-            "codigo_estoque": codigo,
+        registros[pi] = {
+            "pi": pi,
             "nsn": nsn,
             "nome_portugues": nome_pt,
             "nome_coloquial": nome_col,
@@ -180,7 +178,7 @@ if __name__ == "__main__":
     registros, erros = parse(in_path)
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump({"registros": registros, "erros": erros}, f, ensure_ascii=False, indent=2)
-    print(f"{len(registros)} códigos de estoque encontrados | {len(erros)} erros")
+    print(f"{len(registros)} PIs encontrados | {len(erros)} erros")
     for e in erros:
         print("  ERRO:", e)
 ```
@@ -189,33 +187,32 @@ if __name__ == "__main__":
 
 ```python
 #!/usr/bin/env python3
-"""Cruza itens_classificados.json (modelo de proposta + categorização) com
-consulta_lote.json (características da base de consulta), elimina
-redundâncias e monta a estrutura final usada para gerar o .xlsx e o .docx
-do Relatório de Itens.
+"""Cruza itens_classificados.json (Modelo de Proposta + categorização) com
+sisapobt.json (características do SisApObt), elimina redundâncias e monta
+a estrutura final usada para gerar o .xlsx e o .docx do Relatório de Itens.
 
-Uso: python3 build_merge.py itens_classificados.json consulta_lote.json merged.json
+Uso: python3 build_merge.py itens_classificados.json sisapobt.json merged.json
 """
 import json
 import sys
 
 
 def main():
-    itens_path, consulta_path, out_path = sys.argv[1], sys.argv[2], sys.argv[3]
+    itens_path, sis_path, out_path = sys.argv[1], sys.argv[2], sys.argv[3]
     itens = json.load(open(itens_path, encoding="utf-8"))
-    consulta_data = json.load(open(consulta_path, encoding="utf-8"))
-    consulta = consulta_data["registros"]
-    nao_encontrados = sorted({e["codigo_estoque"] for e in consulta_data.get("erros", [])})
+    sis_data = json.load(open(sis_path, encoding="utf-8"))
+    sis = sis_data["registros"]
+    nao_encontrados = sorted({e["pi"] for e in sis_data.get("erros", [])})
 
     merged_itens = []
     for it in itens["itens"]:
-        codigo = it["numero_estoque"]
-        reg = consulta.get(codigo)
+        pi = it["numero_estoque"]
+        sis_reg = sis.get(pi)
 
-        if reg is not None:
-            caracteristicas = reg["caracteristicas"]
-            nsn = reg.get("nsn") or ""
-            observacao = reg.get("observacao") or ""
+        if sis_reg is not None:
+            caracteristicas = sis_reg["caracteristicas"]
+            nsn = sis_reg.get("nsn") or ""
+            observacao = sis_reg.get("observacao") or ""
             nao_encontrado = False
         else:
             caracteristicas = []
@@ -224,10 +221,11 @@ def main():
             nao_encontrado = True
 
         empresas = it.get("empresas", [])
+        oms = it.get("oms", [])
 
         merged_itens.append({
             "item": it["item"],
-            "codigo_estoque": codigo,
+            "pi": pi,
             "nsn": nsn,
             "nomenclatura": it["nomenclatura"],
             "categoria": it["categoria"],
@@ -237,25 +235,26 @@ def main():
             "caracteristicas": caracteristicas,
             "observacao": observacao,
             "empresas": empresas,
-            "nao_encontrado_consulta": nao_encontrado,
+            "oms": oms,
+            "nao_encontrado_sisapobt": nao_encontrado,
         })
 
-    # ordem simples: sequência original do modelo de proposta (item 1, 2, 3...)
+    # ordem simples: sequência original do Modelo de Proposta (item 1, 2, 3...)
     # -- só agrupar/reordenar por categoria se o usuário pedir explicitamente
     merged_itens.sort(key=lambda x: x["item"])
 
     out = {
         "cabecalho": itens["cabecalho"],
         "total_itens": len(merged_itens),
-        "nao_encontrados_consulta": nao_encontrados,
+        "nao_encontrados_sisapobt": nao_encontrados,
         "itens": merged_itens,
     }
     json.dump(out, open(out_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    print(f"{len(merged_itens)} itens (ordem original do modelo de proposta) -> {out_path}")
-    n_sem = sum(1 for it in merged_itens if it["nao_encontrado_consulta"])
-    print(f"sem dados da consulta: {n_sem}")
-    if sorted(x["codigo_estoque"] for x in merged_itens if x["nao_encontrado_consulta"]) != nao_encontrados:
-        print("AVISO: a lista de itens sem dados da consulta não bate 1:1 com os erros do parser — confira códigos fora do modelo de proposta.")
+    print(f"{len(merged_itens)} itens (ordem original do Modelo de Proposta) -> {out_path}")
+    n_sem = sum(1 for it in merged_itens if it["nao_encontrado_sisapobt"])
+    print(f"sem dados SisApObt: {n_sem}")
+    if sorted(x["pi"] for x in merged_itens if x["nao_encontrado_sisapobt"]) != nao_encontrados:
+        print("AVISO: a lista de itens sem SisApObt não bate 1:1 com os erros do parser — confira PIs fora do Modelo de Proposta.")
 
 
 if __name__ == "__main__":
@@ -266,9 +265,9 @@ if __name__ == "__main__":
 
 ```python
 #!/usr/bin/env python3
-"""Gera o Relatório de Itens (.xlsx) cruzando consulta em lote x modelo de
-proposta, na ordem original de itens do modelo de proposta (1, 2, 3...), sem
-redundâncias, sem 'Definição', com a Observação da consulta. Abas: RESUMO e
+"""Gera o Relatório de Itens (.xlsx) cruzando SisApObt x Modelo de Proposta,
+na ordem original de itens do Modelo de Proposta (1, 2, 3...), sem
+redundâncias, sem 'Definição', com a Observação do SisApObt. Abas: RESUMO e
 ITENS.
 """
 import json
@@ -302,28 +301,28 @@ BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 WRAP_TOP = Alignment(wrap_text=True, vertical="top", horizontal="left")
 CENTER = Alignment(horizontal="center", vertical="center", wrap_text=True)
 
-NAO_ENCONTRADO_MSG = "Item não localizado na base de consulta (em verificação junto ao órgão responsável)."
+NAO_ENCONTRADO_MSG = "Item não localizado na base SisApObt (em verificação junto ao órgão responsável)."
 
 
 def fmt_empresas(empresas):
     rs = "\n".join(e.get("razao_social", "") for e in empresas) or "-"
-    cod_fornecedor = "\n".join(e.get("cod_fornecedor", "") for e in empresas) or "-"
+    codemp = "\n".join(e.get("codemp", "") for e in empresas) or "-"
     ref = "\n".join(e.get("referencia", "") for e in empresas) or "-"
-    return rs, cod_fornecedor, ref
+    return rs, codemp, ref
 
 
 def fmt_caracteristicas(caracteristicas, nao_encontrado):
     if nao_encontrado:
         return NAO_ENCONTRADO_MSG
     if not caracteristicas:
-        return "Nenhuma característica cadastrada na base de consulta."
+        return "Nenhuma característica cadastrada no SisApObt."
     return "\n".join(f"{c['caracteristica']}: {c['valor']}" for c in caracteristicas)
 
 
 def fmt_observacao(observacao, nao_encontrado):
     if nao_encontrado:
         return "-"
-    return observacao.strip() if observacao and observacao.strip() else "Nenhuma observação registrada na base de consulta."
+    return observacao.strip() if observacao and observacao.strip() else "Nenhuma observação registrada no SisApObt."
 
 
 def build(merged_path, out_path):
@@ -339,11 +338,11 @@ def build(merged_path, out_path):
     ws.column_dimensions["C"].width = 12
     ws.column_dimensions["D"].width = 14
 
-    ws["B2"] = data["cabecalho"].get("organizacao", "")
+    ws["B2"] = data["cabecalho"].get("om", "")
     ws["B2"].font = TITLE_FONT
     ws["B3"] = f"RELATÓRIO DE ITENS — {data['cabecalho'].get('pregao', '')}"
     ws["B3"].font = Font(name=FONT_NAME, size=12, bold=True)
-    ws["B4"] = "Cruzamento base de consulta (características e observações) x modelo de proposta (obtenção), na ordem original de itens"
+    ws["B4"] = "Cruzamento SisApObt (características e observações) x Modelo de Proposta (obtenção), na ordem original de itens"
     ws["B4"].font = SUB_FONT
 
     categorias = []
@@ -354,7 +353,7 @@ def build(merged_path, out_path):
     row = 6
     ws.cell(row=row, column=2, value="CATEGORIA").font = HEADER_FONT
     ws.cell(row=row, column=3, value="ITENS").font = HEADER_FONT
-    ws.cell(row=row, column=4, value="SEM CONSULTA").font = HEADER_FONT
+    ws.cell(row=row, column=4, value="SEM SisApObt").font = HEADER_FONT
     for c in (2, 3, 4):
         ws.cell(row=row, column=c).fill = HEADER_FILL
         ws.cell(row=row, column=c).alignment = CENTER
@@ -377,16 +376,16 @@ def build(merged_path, out_path):
         ws.cell(row=r, column=c).border = BORDER
 
     r += 2
-    ws.cell(row=r, column=2, value="Códigos não localizados na consulta:").font = BOLD_FONT
+    ws.cell(row=r, column=2, value="PIs não localizados no SisApObt:").font = BOLD_FONT
     r += 1
-    ws.cell(row=r, column=2, value=", ".join(data["nao_encontrados_consulta"]) or "-").font = WARN_FONT
+    ws.cell(row=r, column=2, value=", ".join(data["nao_encontrados_sisapobt"]) or "-").font = WARN_FONT
 
     r += 2
-    ws.cell(row=r, column=2, value="Itens na ordem original do modelo de proposta (item 1, 2, 3...). "
-                                    "Características da consulta no formato \"característica: valor\" "
-                                    "(sem definição), Observação da consulta, e dados de obtenção do modelo "
-                                    "de proposta (quantidade, UF, razão social / código do fornecedor / referência). A "
-                                    "categoria de cada item segue a planilha de segmentação.").font = SUB_FONT
+    ws.cell(row=r, column=2, value="Itens na ordem original do Modelo de Proposta (item 1, 2, 3...). "
+                                    "Características do SisApObt no formato \"característica: valor\" "
+                                    "(sem definição), Observação do SisApObt, e dados de obtenção do Modelo "
+                                    "de Proposta (quantidade, UF, razão social / CODEMP / referência). A "
+                                    "categoria de cada item segue a Planilha de Segmentação.").font = SUB_FONT
     ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=4)
     ws.row_dimensions[r].height = 44
     ws.cell(row=r, column=2).alignment = WRAP_TOP
@@ -394,9 +393,9 @@ def build(merged_path, out_path):
     ws2: Worksheet = wb.create_sheet("ITENS")
     ws2.sheet_view.showGridLines = False
     headers = [
-        "ITEM", "Nº ESTOQUE", "NSN", "NOMENCLATURA", "CATEGORIA",
-        "CRITICIDADE", "CARACTERÍSTICAS (Consulta)", "OBSERVAÇÃO (Consulta)",
-        "QUANTIDADE", "UF", "RAZÃO SOCIAL", "CÓD. FORNECEDOR", "REFERÊNCIA / PN",
+        "ITEM", "Nº ESTOQUE (PI)", "NSN", "NOMENCLATURA", "CATEGORIA",
+        "CRITICIDADE", "CARACTERÍSTICAS (SisApObt)", "OBSERVAÇÃO (SisApObt)",
+        "QUANTIDADE", "UF", "RAZÃO SOCIAL", "CODEMP", "REFERÊNCIA / PN",
     ]
     widths = [7, 15, 15, 28, 26, 16, 50, 45, 11, 7, 30, 12, 22]
     for i, (h, w) in enumerate(zip(headers, widths), start=1):
@@ -410,18 +409,18 @@ def build(merged_path, out_path):
 
     r = 2
     for it in itens:
-        rs, cod_fornecedor, ref = fmt_empresas(it["empresas"])
-        carac_txt = fmt_caracteristicas(it["caracteristicas"], it["nao_encontrado_consulta"])
-        obs_txt = fmt_observacao(it.get("observacao", ""), it["nao_encontrado_consulta"])
+        rs, codemp, ref = fmt_empresas(it["empresas"])
+        carac_txt = fmt_caracteristicas(it["caracteristicas"], it["nao_encontrado_sisapobt"])
+        obs_txt = fmt_observacao(it.get("observacao", ""), it["nao_encontrado_sisapobt"])
         values = [
-            it["item"], it["codigo_estoque"], it["nsn"] or "-", it["nomenclatura"],
+            it["item"], it["pi"], it["nsn"] or "-", it["nomenclatura"],
             it["categoria"], it["criticidade"], carac_txt, obs_txt,
-            it["quantidade"], it["unidade"], rs, cod_fornecedor, ref,
+            it["quantidade"], it["unidade"], rs, codemp, ref,
         ]
         for c, v in enumerate(values, start=1):
             cell = ws2.cell(row=r, column=c, value=clean(v))
             cell.border = BORDER
-            cell.font = WARN_FONT if (c == 7 and it["nao_encontrado_consulta"]) else NORMAL_FONT
+            cell.font = WARN_FONT if (c == 7 and it["nao_encontrado_sisapobt"]) else NORMAL_FONT
             cell.alignment = CENTER if c in (1, 9, 10) else WRAP_TOP
         n_lines = max(carac_txt.count("\n") + 1, obs_txt.count("\n") + 1, rs.count("\n") + 1, 1)
         ws2.row_dimensions[r].height = min(15 * n_lines, 300)
@@ -435,7 +434,7 @@ if __name__ == "__main__":
     build(sys.argv[1], sys.argv[2])
 ```
 
-Após rodar, sempre recalcular as fórmulas do `.xlsx` com uma ferramenta de recálculo de planilhas e conferir zero erros.
+Após rodar, sempre recalcular: `python3 /mnt/skills/public/xlsx/scripts/recalc.py <arquivo>.xlsx` e conferir `total_errors: 0`.
 
 ### scripts/build_relatorio_docx.js
 
@@ -497,12 +496,12 @@ function buildCaracteristicasTable(caracteristicas, naoEncontrado) {
   const w2 = CONTENT_W - w1;
   if (naoEncontrado) {
     return new Paragraph({ spacing: { before: 60, after: 60 }, children: [new TextRun({
-      text: "Item não localizado na base de consulta — em verificação.", italics: true, color: WARN, size: 18, font: "Arial",
+      text: "Item não localizado na base SisApObt — em verificação.", italics: true, color: WARN, size: 18, font: "Arial",
     })] });
   }
   if (!caracteristicas.length) {
     return new Paragraph({ spacing: { before: 60, after: 60 }, children: [new TextRun({
-      text: "Nenhuma característica cadastrada na base de consulta.", italics: true, size: 18, font: "Arial",
+      text: "Nenhuma característica cadastrada no SisApObt.", italics: true, size: 18, font: "Arial",
     })] });
   }
   const rows = [
@@ -527,10 +526,10 @@ function buildObtencaoTable(empresas) {
   const w3 = CONTENT_W - w1 - w2;
   if (!empresas.length) {
     return new Paragraph({ spacing: { before: 60, after: 60 }, children: [new TextRun({
-      text: "Nenhuma fonte comercial cadastrada no modelo de proposta.", italics: true, size: 18, font: "Arial" })] });
+      text: "Nenhuma fonte comercial cadastrada no Modelo de Proposta.", italics: true, size: 18, font: "Arial" })] });
   }
   const rows = [
-    new TableRow({ tableHeader: true, children: [headerCell("Razão Social", w1), headerCell("Cód. Fornecedor", w2), headerCell("Referência / PN", w3)] }),
+    new TableRow({ tableHeader: true, children: [headerCell("Razão Social", w1), headerCell("CODEMP", w2), headerCell("Referência / PN", w3)] }),
     ...empresas.map((e, i) => new TableRow({ children: [
       new TableCell({ width: { size: w1, type: WidthType.DXA }, borders: cellBorders(),
         shading: { type: ShadingType.CLEAR, fill: i % 2 ? "FFFFFF" : GREY, color: "auto" },
@@ -539,7 +538,7 @@ function buildObtencaoTable(empresas) {
       new TableCell({ width: { size: w2, type: WidthType.DXA }, borders: cellBorders(),
         shading: { type: ShadingType.CLEAR, fill: i % 2 ? "FFFFFF" : GREY, color: "auto" },
         margins: { top: 40, bottom: 40, left: 80, right: 80 },
-        children: [new Paragraph({ children: [new TextRun({ text: e.cod_fornecedor || "-", size: 17, font: "Arial" })] })] }),
+        children: [new Paragraph({ children: [new TextRun({ text: e.codemp || "-", size: 17, font: "Arial" })] })] }),
       new TableCell({ width: { size: w3, type: WidthType.DXA }, borders: cellBorders(),
         shading: { type: ShadingType.CLEAR, fill: i % 2 ? "FFFFFF" : GREY, color: "auto" },
         margins: { top: 40, bottom: 40, left: 80, right: 80 },
@@ -556,7 +555,7 @@ function buildObservacaoBlock(observacao, naoEncontrado) {
   const texto = (observacao || "").trim();
   if (!texto) {
     return new Paragraph({ spacing: { before: 60, after: 60 }, children: [new TextRun({
-      text: "Nenhuma observação registrada na base de consulta.", italics: true, size: 18, font: "Arial" })] });
+      text: "Nenhuma observação registrada no SisApObt.", italics: true, size: 18, font: "Arial" })] });
   }
   return new Table({ width: { size: CONTENT_W, type: WidthType.DXA }, rows: [new TableRow({ children: [new TableCell({
     width: { size: CONTENT_W, type: WidthType.DXA }, borders: cellBorders(),
@@ -567,9 +566,9 @@ function buildObservacaoBlock(observacao, naoEncontrado) {
   })] })] });
 }
 
-// ORDEM DOS BLOCOS NO ITEM: 1) Dados de obtenção (modelo de proposta) 2) Características
-// (base de consulta) 3) Observação (base de consulta) — o código do fornecedor/referência,
-// que é o que a empresa usa para se identificar, vem antes das informações da consulta.
+// ORDEM DOS BLOCOS NO ITEM: 1) Dados de obtenção (Modelo de Proposta) 2) Características
+// (SisApObt) 3) Observação (SisApObt) — pedido explícito do usuário: o CODEMP/PN, que é o
+// que a empresa usa pra se identificar, vem antes das informações do SisApObt.
 function buildItemCard(it) {
   const children = [];
 
@@ -582,8 +581,8 @@ function buildItemCard(it) {
   })] })] }));
 
   children.push(new Paragraph({ spacing: { before: 100 }, children: [
-    new TextRun({ text: "Nº de estoque: ", bold: true, size: 18, font: "Arial" }),
-    new TextRun({ text: it.codigo_estoque, size: 18, font: "Arial" }),
+    new TextRun({ text: "Nº de Estoque (PI): ", bold: true, size: 18, font: "Arial" }),
+    new TextRun({ text: it.pi, size: 18, font: "Arial" }),
     new TextRun({ text: "      NSN: ", bold: true, size: 18, font: "Arial" }),
     new TextRun({ text: it.nsn || "-", size: 18, font: "Arial" }),
   ] }));
@@ -595,7 +594,7 @@ function buildItemCard(it) {
   ] }));
 
   children.push(new Paragraph({ spacing: { before: 60, after: 60 },
-    children: [new TextRun({ text: "Dados de obtenção (modelo de proposta)", bold: true, size: 19, font: "Arial", color: NAVY })] }));
+    children: [new TextRun({ text: "Dados de obtenção (Modelo de Proposta)", bold: true, size: 19, font: "Arial", color: NAVY })] }));
   children.push(new Paragraph({ spacing: { after: 60 }, children: [
     new TextRun({ text: "Quantidade: ", bold: true, size: 18, font: "Arial" }),
     new TextRun({ text: String(it.quantidade), size: 18, font: "Arial" }),
@@ -605,12 +604,12 @@ function buildItemCard(it) {
   children.push(buildObtencaoTable(it.empresas));
 
   children.push(new Paragraph({ spacing: { before: 160, after: 60 },
-    children: [new TextRun({ text: "Características do item (base de consulta)", bold: true, size: 19, font: "Arial", color: NAVY })] }));
-  children.push(buildCaracteristicasTable(it.caracteristicas, it.nao_encontrado_consulta));
+    children: [new TextRun({ text: "Características do item (SisApObt)", bold: true, size: 19, font: "Arial", color: NAVY })] }));
+  children.push(buildCaracteristicasTable(it.caracteristicas, it.nao_encontrado_sisapobt));
 
   children.push(new Paragraph({ spacing: { before: 160, after: 60 },
-    children: [new TextRun({ text: "Observação (base de consulta)", bold: true, size: 19, font: "Arial", color: NAVY })] }));
-  children.push(buildObservacaoBlock(it.observacao, it.nao_encontrado_consulta));
+    children: [new TextRun({ text: "Observação (SisApObt)", bold: true, size: 19, font: "Arial", color: NAVY })] }));
+  children.push(buildObservacaoBlock(it.observacao, it.nao_encontrado_sisapobt));
 
   return children;
 }
@@ -618,15 +617,15 @@ function buildItemCard(it) {
 const sections_children = [];
 
 sections_children.push(new Paragraph({ heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER, spacing: { after: 100 },
-  children: [new TextRun({ text: data.cabecalho.organizacao || "", bold: true, size: 30, font: "Arial", color: NAVY })] }));
+  children: [new TextRun({ text: data.cabecalho.om || "MARINHA DO BRASIL", bold: true, size: 30, font: "Arial", color: NAVY })] }));
 sections_children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 100 },
   children: [new TextRun({ text: `RELATÓRIO DE ITENS — ${data.cabecalho.pregao || ""}`, bold: true, size: 26, font: "Arial" })] }));
 sections_children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 40 },
-  children: [new TextRun({ text: "Consolidação de características e observações (base de consulta) e dados de obtenção (modelo de proposta), na ordem original de itens do modelo de proposta.", italics: true, size: 18, font: "Arial" })] }));
+  children: [new TextRun({ text: "Consolidação de características e observações (SisApObt) e dados de obtenção (Modelo de Proposta), na ordem original de itens do Modelo de Proposta.", italics: true, size: 18, font: "Arial" })] }));
 sections_children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 40 },
-  children: [new TextRun({ text: "Destinação: acompanhar a pesquisa de preços e compor, posteriormente, o termo de referência.", italics: true, size: 18, font: "Arial" })] }));
+  children: [new TextRun({ text: "Destinação: acompanhar a Pesquisa de Preços e compor, posteriormente, o Termo de Referência (TR).", italics: true, size: 18, font: "Arial" })] }));
 sections_children.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 300 },
-  children: [new TextRun({ text: `Total de itens: ${data.total_itens}     |     Códigos não localizados na consulta: ${(data.nao_encontrados_consulta || []).join(", ") || "nenhum"}`, size: 16, font: "Arial", color: WARN })] }));
+  children: [new TextRun({ text: `Total de itens: ${data.total_itens}     |     PIs não localizados no SisApObt: ${(data.nao_encontrados_sisapobt || []).join(", ") || "nenhum"}`, size: 16, font: "Arial", color: WARN })] }));
 sections_children.push(new Paragraph({ children: [new PageBreak()] }));
 
 let itemsOnPage = 0;
@@ -664,10 +663,10 @@ Packer.toBuffer(doc).then((buf) => {
 
 ## Regras fixas (não alterar sem o usuário pedir)
 
-- Nunca omitir um item por falta de dados na consulta — sempre incluir, sinalizado.
-- Nunca reintroduzir o campo "Definição" da base de consulta.
-- A Observação da consulta vai por padrão — se não estiver claro, pergunte antes de decidir.
-- Ordem dos itens = ordem original do item no modelo de proposta, a menos que o usuário peça agrupamento por categoria.
-- No Word, dados de obtenção do modelo de proposta (quantidade/UF/empresas) vêm antes das informações da consulta em cada item.
+- Nunca omitir um item por falta de dados no SisApObt — sempre incluir, sinalizado.
+- Nunca reintroduzir o campo "Definição" do SisApObt.
+- A Observação do SisApObt vai por padrão (o usuário já pediu para tirar e depois pediu de volta — se não estiver claro, pergunte antes de decidir).
+- Ordem dos itens = ordem original do item no Modelo de Proposta, a menos que o usuário peça agrupamento por categoria.
+- No Word, dados de obtenção do Modelo de Proposta (quantidade/UF/empresas) vêm antes das informações do SisApObt em cada item.
 - Sempre sanitizar caracteres de controle antes de escrever XML (.xlsx/.docx) — texto de sistemas legados frequentemente traz bytes inválidos.
-- Sempre validar XML do .docx e recalcular as fórmulas do .xlsx antes de entregar.
+- Sempre validar XML do .docx e rodar recalc.py no .xlsx antes de entregar.

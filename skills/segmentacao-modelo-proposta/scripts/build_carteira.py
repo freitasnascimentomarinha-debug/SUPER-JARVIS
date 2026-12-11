@@ -42,12 +42,12 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from classificar_itens import eh_fonte_interna  # noqa: E402
+from classificar_itens import eh_om  # noqa: E402
 
 
 def tipo_fonte(codemp, razao_social):
-    if eh_fonte_interna(razao_social):
-        return "UNIDADE INTERNA"
+    if eh_om(razao_social):
+        return "OM DA MB"
     if codemp.startswith("#"):
         return "EXTERIOR/S.CAD."
     return "EMPRESA"

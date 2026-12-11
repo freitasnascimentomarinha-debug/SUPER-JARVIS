@@ -3,7 +3,7 @@ modelo_alvo: muse
 tipo: funcional
 timeout_segundos: 60
 input: |
-  Planilha-teste sintética mínima de 2 OM (sem dados reais de trabalho):
+  Planilha-teste sintética mínima de 2 OM (sem dados reais de trabalho/NIP):
   - OM_TESTE_A: 1 item, Objeto "Item sintetico A", Valor 1000.00
   - OM_TESTE_B: 1 item, Objeto "Item sintetico B", Valor 500.00
   Detectar o tipo pela estrutura das colunas, gerar consolidado com fórmulas usando vírgula (ex.: =SUM(D3:D4), =SUMIF(...)), recalcular via soffice --headless --convert-to xlsx e ler valores com openpyxl(data_only=True) conferindo o total esperado de 1500.00 e status OK.

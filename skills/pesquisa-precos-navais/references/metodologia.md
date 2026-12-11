@@ -121,11 +121,11 @@ Checklist obrigatório sobre o mapa pronto:
 Consolida as manifestações que exigem resposta da Administração e ainda não a receberam no conjunto analisado. Compõem a triagem:
 
 - e-mails marcados com `requer_resposta` na Etapa 2 (perguntas, pedidos de prazo, de documento, de cadastro, apontamentos de erro, recusas);
-- pendências derivadas da própria análise dos dados, ainda que o fornecedor nada tenha perguntado: proposta com vício formal (ausência de CNPJ, data de emissão, endereço/contato ou identificação do responsável — art. 5º, § 2º, II, da IN SEGES/ME nº 65/2021), divergência entre valor unitário, quantidade e total (art. 6º, § 4º), e proposta cuja data de emissão inviabilize o aproveitamento (art. 5º, IV).
+- pendências derivadas da própria análise dos dados, ainda que o fornecedor nada tenha perguntado: proposta com vício formal (ausência de CNPJ, data de emissão, endereço/telefone ou identificação do responsável — art. 5º, § 2º, II, da IN SEGES/ME nº 65/2021), divergência entre valor unitário, quantidade e total (art. 6º, § 4º), e proposta cuja data de emissão inviabilize o aproveitamento (art. 5º, IV).
 
 Cada pendência é classificada na taxonomia P1–P10, recebe criticidade (Alta/Média/Baixa), prazo sugerido de resposta, providência interna e minuta de resposta redigida em linguagem oficial e fundamentada. A taxonomia, as travas jurídicas, o banco de fundamentos conferidos e os modelos de texto estão em `references/minutas_resposta.md`.
 
-**Limite de alcance:** a triagem enxerga apenas o que está no lote. Resposta expedida por outro canal (ligação, ofício, sistema corporativo) não é visível e pode fazer constar como pendente item já resolvido — ressalva que deve constar do relatório.
+**Limite de alcance:** a triagem enxerga apenas o que está no lote. Resposta expedida por outro canal (telefone, ofício, sistema corporativo) não é visível e pode fazer constar como pendente item já resolvido — ressalva que deve constar do relatório.
 
 ---
 
@@ -176,12 +176,12 @@ Calculadas para compor o relatório gerencial:
 
 ---
 
-## 11. Lições de campo (exemplo de processo real, dados anonimizados)
+## 11. Lições de campo (processo PE-90043/2026)
 
 Casos reais encontrados ao processar o primeiro lote, que vale reaplicar em
 processos futuros:
 
-- **Dúvida com orçamento anexo:** um fornecedor escreveu um e-mail
+- **Dúvida com orçamento anexo:** um fornecedor (Nexbolt) escreveu um e-mail
   de puro acompanhamento de status ("você já analisou nossa proposta?"), mas
   trazia em anexo um PDF de cotação com preços válidos de uma proposta
   anterior. Classifique o e-mail como Dúvida pelo conteúdo textual, mas
@@ -208,7 +208,7 @@ processos futuros:
   `'*'` nem vazia).
 
 - **PDFs longos (dezenas de páginas) com um item por bloco:** exportações de
-  "Aba2 MODELO DE PROPOSTA" para PDF (ex.: dezenas de páginas para centenas de itens) exigem
+  "Aba2 MODELO DE PROPOSTA" para PDF (ex.: 89 páginas para ~650 itens) exigem
   `pdftotext -layout` seguido de regex sobre padrões de linha
   `ITEM  Nº_ESTOQUE  NOMENCLATURA  UF  QT  PRAZO  R$ unit  R$ total`. Ver
   `scripts/extract_pdf_items_regex.py`. O `Nº_ESTOQUE` desses blocos é o

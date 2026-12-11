@@ -5,9 +5,9 @@ description: "Compara a versão antiga e a nova de um documento (DOCX/PDF) e ent
 
 # Comparar versões – controle de alterações em PDF
 
-Skill complementar à de revisão de documentos. A revisão **revê** o documento e propõe mudanças; esta skill **não revisa nada**: só pega **dois arquivos** – a versão **antiga** (sem alteração) e a versão **nova** (com as alterações já feitas) – e mostra, em PDF, exatamente o que mudou.
+Skill complementar à `/minuta`. A `/minuta` **revisa** o documento e propõe mudanças; esta skill **não revisa nada**: só pega **dois arquivos** – a versão **antiga** (sem alteração) e a versão **nova** (com as alterações já feitas) – e mostra, em PDF, exatamente o que mudou.
 
-Use sempre que o usuário mandar duas versões do mesmo documento e pedir "controle de alterações", "comparar versões", "o que mudou", "marcar as alterações", "mostrar o que foi incluído e retirado", ou quando quiser registrar para o aprovador/assinante as mudanças feitas entre a minuta e a versão final (anexos, ofícios, portarias, relatórios, termos de referência, editais etc.).
+Use sempre que o usuário mandar duas versões do mesmo documento e pedir "controle de alterações", "comparar versões", "o que mudou", "marcar as alterações", "mostrar o que foi incluído e retirado", ou quando quiser registrar para o chefe/assinante as mudanças feitas entre a minuta e a versão final (OI, anexos, ofícios, portarias, relatórios, TR, editais etc.).
 
 **Entrega: dois PDFs separados** (padrão, pedido do usuário):
 1. `<nome>_comparado.pdf` – o documento **novo inteiro, com a formatação do documento novo** (fonte, negrito, centralização, recuos, tabelas, brasão, blocos de assinatura, anexos em página própria), com o que foi **incluído em azul** (`0070C0`) e o que foi **retirado em vermelho tachado** (`C00000`), na posição em que estava; **sem** a página de resumo;
@@ -19,14 +19,14 @@ Só juntar os dois num PDF único (resumo como última página) se o usuário pe
 - Divisões do texto: **item** = número inteiro (item 5); **subitem** = 5.1, 5.2; **alínea** = letra; **subalínea** = romano. Nunca "item 5.1".
 - Alínea citada: **letra sublinhada e sem parêntese** ("alínea <u>b</u> do subitem 3.2"). No JSON do resumo, usar `<u>b</u>`, que o gerador sublinha.
 - Usar "servidor público", nunca "servidor civil", no texto do resumo.
-- Datas do resumo no formato DD/MM/AAAA – o script já faz.
+- Datas do resumo no formato MB interno (29SET2026) – o script já faz.
 
 ## Fluxo
 
 ### 1. Identificar qual é a versão antiga e qual é a nova
-Pelo que o usuário disse, pelo nome (v1/v2, "minuta"/"final", "revisado", data no nome) ou pela data de modificação. Se continuar ambíguo, **perguntar antes** (a marcação sai invertida se errar). Formatos: `.docx` (melhor – usa o próprio arquivo, com numeração automática e cabeçalhos), `.doc/.odt/.rtf` (convertidos pelo LibreOffice) e `.pdf` com texto. **Se tiver o .docx das duas versões, preferir o .docx.** PDF escaneado (sem texto no `pdftotext`) precisa de OCR antes (ver skill `pdf`). Se vier ZIP, descompactar e parear os arquivos (antigo × novo) pelo nome. Se uma versão vier **em vários PDFs** (um por anexo), juntar na ordem certa (`pdfunite principal.pdf anexoA.pdf anexoB.pdf ... versao_nova.pdf`) – conferir pela marcação "Anexo X" de cada arquivo, não pelo nome. Dar aos arquivos de trabalho nomes claros (ex.: `DOC_03-10_versao_anterior.pdf`, `DOC_20-10_versao_nova.pdf`), porque os nomes aparecem no resumo.
+Pelo que o usuário disse, pelo nome (v1/v2, "minuta"/"final", "revisado", data no nome) ou pela data de modificação. Se continuar ambíguo, **perguntar antes** (a marcação sai invertida se errar). Formatos: `.docx` (melhor – usa o próprio arquivo, com numeração automática e cabeçalhos), `.doc/.odt/.rtf` (convertidos pelo LibreOffice) e `.pdf` com texto. **Se tiver o .docx das duas versões, preferir o .docx.** PDF escaneado (sem texto no `pdftotext`) precisa de OCR antes (ver skill `pdf`). Se vier ZIP, descompactar e parear os arquivos (antigo × novo) pelo nome. Se uma versão vier **em vários PDFs** (um por anexo), juntar na ordem certa (`pdfunite principal.pdf anexoA.pdf anexoB.pdf ... versao_nova.pdf`) – conferir pela marcação "Anexo X" de cada arquivo, não pelo nome. Dar aos arquivos de trabalho nomes claros (ex.: `OI_03-10_versao_anterior.pdf`, `OI_20-10_versao_nova.pdf`), porque os nomes aparecem no resumo.
 
-**PDF → layout preservado.** O script **não** refaz o PDF só com o texto: ele lê a geometria do PDF com o PyMuPDF e remonta um .docx igual ao original – fonte e tamanho, negrito, **linhas centralizadas continuam centralizadas** (títulos, brasão, bloco de assinatura com nome/cargo), alinhamento à direita (data, marcação "<SIGLA> XX-XX / Anexo X"), recuos de item/alínea, **tabelas com grade, mesclagens e altura das linhas** (formulários do anexo), campos de formulário na mesma linha com tabulação ("HORA DE INÍCIO: ___   LOCAL: ___"), linhas de assinatura "_____" e **cada anexo começando em página nova**. Também corrige ligaduras quebradas na extração ("Inves@gador", "u'lizar", fi/fl), tira rodapé de paginação e a marcação repetida das páginas seguintes. A comparação é **por segmento** (documento principal, Anexo A, Anexo B...), usando a marcação "Anexo X" do topo das páginas. Não usar pdf2docx nem o modo só-texto: o primeiro perde espaços ("COMPOSIÇÃODOGRUPO"), junta assinatura e distribuição num parágrafo só e mistura os anexos; o segundo perde tabelas e centralização (só como último recurso: `COMPARAR_PDF_TEXTO=1`).
+**PDF → layout preservado.** O script **não** refaz o PDF só com o texto: ele lê a geometria do PDF com o PyMuPDF e remonta um .docx igual ao original – fonte e tamanho, negrito, **linhas centralizadas continuam centralizadas** (títulos, brasão, bloco de assinatura com nome/posto/cargo), alinhamento à direita (data, marcação "COpAb XX-XX / Anexo X"), recuos de item/alínea, **tabelas com grade, mesclagens e altura das linhas** (formulários do anexo), campos de formulário na mesma linha com tabulação ("HORA DE INÍCIO: ___   LOCAL: ___"), linhas de assinatura "_____" e **cada anexo começando em página nova**. Também corrige ligaduras quebradas na extração ("Inves@gador", "u'lizar", fi/fl), tira rodapé de paginação e a marcação repetida das páginas seguintes. A comparação é **por segmento** (documento principal, Anexo A, Anexo B...), usando a marcação "Anexo X" do topo das páginas. Não usar pdf2docx nem o modo só-texto: o primeiro perde espaços ("COMPOSIÇÃODOGRUPO"), junta assinatura e distribuição num parágrafo só e mistura os anexos; o segundo perde tabelas e centralização (só como último recurso: `COMPARAR_PDF_TEXTO=1`).
 
 ### 2. Rodar o comparador
 Salvar o script do final desta skill como `comparar.py` e rodar:
@@ -44,8 +44,8 @@ Categorias automáticas (texto no resumo): Alterada a concordância do texto · 
 
 ### 3. Revisar o resumo (obrigatório)
 A classificação automática é heurística. Ler o `alteracoes.json` e conferir:
-- trocas de termo que na verdade são padronização (Chefe → Encarregado; servidor civil → servidor público): agrupar como "Padronizada a terminologia (…)" citando o termo;
-- "90 (noventa) dias" → "noventa dias", "e/ou" → "ou", datas 02/01/2026 → 2 de janeiro de 2026: são ajustes ao padrão documental da instituição – pode agrupar como "Adequado ao padrão documental (números por extenso, datas…)";
+- trocas de termo que na verdade são padronização (Chefe → Encarregado, servidor civil → servidor público, OM → COpAb): agrupar como "Padronizada a terminologia (…)" citando o termo;
+- "90 (noventa) dias" → "noventa dias", "e/ou" → "ou", datas 02/01/2026 → 02JAN2026: são ajustes ao padrão MaTDoc – pode agrupar como "Adequado ao padrão MaTDoc (números por extenso, datas…)";
 - flexões marcadas como concordância que eram outra coisa, e vice-versa;
 - itens com local "texto" ou "cabeçalho" que dá para precisar melhor.
 
@@ -70,13 +70,13 @@ Comparar com as páginas do PDF novo original (`pdftoppm -png -r 50 NOVO.pdf ori
 - **tabelas dos anexos** com grade, cabeçalho mesclado e linhas vazias do formulário; nenhum texto retirado dentro de célula da tabela nova;
 - **títulos** centralizados e inteiros (título quebrado em duas linhas continua um parágrafo só);
 - **formulários** (Anexo C, relatórios): campos lado a lado alinhados, linhas "____" e local/data no fim;
-- **cada anexo começa em página nova**, com a marcação "<SIGLA> XX-XX / Anexo X" à direita;
+- **cada anexo começa em página nova**, com a marcação "COpAb XX-XX / Anexo X" à direita;
 - o PDF do documento **não** tem a página de resumo (ela está no PDF separado, salvo `--junto`);
 - azul/vermelho nos lugares certos, espaços entre o trecho retirado e o incluído.
 Se algo de formatação sair errado, corrigir em `pdf_para_docx`/`_paragrafos`/`_emitir_par` (geometria), rodar de novo e **propor a correção nesta skill**. Se um anexo em tabela sair picotado, rodar de novo com `--reformulado <letra>`.
 
 ### 5. Entregar
-Enviar **os dois PDFs** na mesma mensagem ao usuário (`NOME_comparado.pdf` e `NOME_resumo_alteracoes.pdf`). Na resposta, 2–3 linhas: quantas alterações, as principais categorias e qualquer limitação. Não repetir o resumo inteiro, que já está no PDF do resumo.
+Enviar **os dois PDFs** na mesma chamada do SendUserFile (`NOME_comparado.pdf` e `NOME_resumo_alteracoes.pdf`). Na resposta, 2–3 linhas: quantas alterações, as principais categorias e qualquer limitação. Não repetir o resumo inteiro, que já está no PDF do resumo.
 
 ## Limitações conhecidas
 - Compara **texto**; mudança só de formatação (negrito, fonte, recuo) não é marcada. Se o usuário quiser, apontar essas diferenças na resposta olhando as páginas.
@@ -342,7 +342,7 @@ def carregar_docx(path, neutralizar=True):
             elif m2:
                 atual = m2.group(1) or ''
             if (m or m2) and ant is not None and RE_MARCA.match(ant.key):
-                ant.anexo = atual                   # "SIGLA 20-10" logo acima de "Anexo A" pertence ao anexo
+                ant.anexo = atual                   # "COpAb 20-10" logo acima de "Anexo A" pertence ao anexo
             p.anexo = atual
             if k:
                 ant = p
@@ -387,11 +387,11 @@ def pdf_paragrafos(path):
         linhas = [l.rstrip() for l in pg.split('\n')]
         while linhas and not linhas[-1].strip():
             linhas.pop()
-        while linhas and RE_RODAPE.match(linhas[-1].strip()):          # paginação / nº de protocolo
+        while linhas and RE_RODAPE.match(linhas[-1].strip()):          # paginação / NUP
             linhas.pop()
             while linhas and not linhas[-1].strip():
                 linhas.pop()
-        topo, anexo_pg = 0, None                                       # marcação "SIGLA 03-18 / Anexo A"
+        topo, anexo_pg = 0, None                                       # marcação "COpAb 03-18 / Anexo A"
         for l in linhas[:5]:
             s = l.strip()
             if not s:
@@ -439,7 +439,7 @@ def pars_de_texto(lista):
     return res
 
 def docx_de_texto(lista):
-    """Monta um .docx (padrão documental da instituição) a partir de parágrafos extraídos de PDF (modo só-texto)."""
+    """Monta um .docx (padrão MaTDoc) a partir de parágrafos extraídos de PDF (modo só-texto)."""
     doc = Document()
     s = doc.sections[0]
     s.page_width, s.page_height = Cm(21), Cm(29.7)
@@ -457,16 +457,16 @@ def docx_de_texto(lista):
         caixa_alta = bool(letras) and letras.isupper() and len(t) < 110
         titulo_item = re.match(r'^\d{1,2}\s*[.–-]\s+[A-ZÀ-Ý]', t) and caixa_alta
         if caixa_alta:
-            run.bold = not re.match(r'^([A-Z]{2,12}\s+\d{1,3}-\d{1,3}|[A-Z]\))', t)
-        if caixa_alta and not titulo_item and not re.match(r'^([A-Z]{2,12}\s+\d{1,3}-\d{1,3}|[A-Z]\))', t):
+            run.bold = not re.match(r'^(COpAb|[A-Z]\))', t)
+        if caixa_alta and not titulo_item and not re.match(r'^(COpAb|[A-Z]\)|TITULARES|GRAD)', t):
             para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        elif re.match(r'^[A-ZÀ-Ý][A-Za-zÀ-ÿ ]+, [A-Z]{2}\b', t) and anexo is None:  # linha 'Cidade, UF' + data
+        elif re.match(r'^(Rio de Janeiro|RIO DE JANEIRO), RJ', t) and anexo is None:
             para.alignment = WD_ALIGN_PARAGRAPH.RIGHT
         else:
             para.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
             if re.match(r'^([a-z]\)|\.[a-z]\s)', t):
                 para.paragraph_format.first_line_indent = Cm(1.0)
-            elif not titulo_item and not re.match(r'^(Assunto|Refer|Anexos|Distribui|[A-Z]\)|[A-Z]{2,12}\s+\d{1,3}-\d{1,3})', t):
+            elif not titulo_item and not re.match(r'^(Assunto|Refer|Anexos|Distribui|[A-Z]\)|COpAb)', t):
                 para.paragraph_format.first_line_indent = Cm(0.5)
         para.paragraph_format.space_after = Pt(6)
         par = extrair_atomos(para._p, body)
@@ -631,7 +631,7 @@ def _tabela(doc, cont, t, linhas_pg, fonte_padrao):
 def pdf_para_docx(path, tmp):
     """Converte PDF (com texto) em DOCX reproduzindo o layout do original: fonte e tamanho, negrito,
     centralização, recuos, tabelas com grade e mesclagens, imagens (brasão), bloco de assinatura e
-    distribuição linha a linha, marcação '<SIGLA> XX-XX / Anexo X' e quebra de página antes de cada anexo.
+    distribuição linha a linha, marcação 'COpAb XX-XX / Anexo X' e quebra de página antes de cada anexo.
     Paginação e marcação das páginas seguintes não são reproduzidas."""
     import pymupdf
     from docx.shared import Pt as _Pt
@@ -672,7 +672,7 @@ def pdf_para_docx(path, tmp):
             return any(r.x0 - 1 <= cx <= r.x1 + 1 and r.y0 - 1 <= cy <= r.y1 + 1 for r in tb_rects)
         corpo = [l for l in linhas if not em_tabela(l)]
         corpo = _juntar_mesma_linha(corpo)
-        # rodapé (paginação/nº de protocolo) e marcação do topo
+        # rodapé (paginação/NUP) e marcação do topo
         corpo = [l for l in corpo if not (l['y0'] > H * 0.88 and RE_RODAPE.match(l['txt'].strip()))]
         topo = [l for l in corpo[:3] if l['y0'] < H * 0.12 and RE_MARCA.match(l['txt'].strip())]
         anexo_pg = None
@@ -1294,9 +1294,10 @@ def resumir(mud):
             linhas.append({'alteracao': f'{txt} ({qt})', 'onde': onde})
     return linhas
 
-def data_br(d=None):
+def data_mb(d=None):
     d = d or datetime.date.today()
-    return f'{d.day:02d}/{d.month:02d}/{d.year}'
+    mes = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'][d.month - 1]
+    return f'{d.day:02d}{mes}{d.year}'
 
 def add_rico(par, texto, tam=10, cor=None, negrito=False):
     for i, parte in enumerate(re.split(r'<u>(.*?)</u>', texto)):
@@ -1325,7 +1326,7 @@ def gerar_resumo_docx(linhas, mud, arq_ant, arq_nov, saida):
     t.paragraph_format.space_after = Pt(6)
     info = doc.add_paragraph()
     add_rico(info, f'Versão anterior: {os.path.basename(arq_ant)}   |   Versão nova: {os.path.basename(arq_nov)}'
-                   f'   |   Comparado em {data_br()}', 9)
+                   f'   |   Comparado em {data_mb()}', 9)
     leg = doc.add_paragraph(); leg.paragraph_format.space_after = Pt(6)
     add_rico(leg, 'Legenda: ', 9, negrito=True)
     add_rico(leg, 'texto incluído', 9, cor=AZUL)

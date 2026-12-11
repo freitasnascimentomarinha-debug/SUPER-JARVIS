@@ -56,7 +56,7 @@ PATTERN_TO_TEMPLATE = {
     "saude": "saude",
     "email": "email-triagem",
     "documentos": "documentos-estudos",
-    "boletim": "documentos-estudos",
+    "bono": "documentos-estudos",
     "condominio": "rotina-igreja-condominio",
     "igreja": "rotina-igreja-condominio",
     "rotina": "rotina-igreja-condominio",

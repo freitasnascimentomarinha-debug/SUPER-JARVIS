@@ -28,7 +28,7 @@ const {
   VerticalAlign, TableLayoutType,
 } = require("docx");
 
-const AZUL_TITULO = "1F4E78";
+const NAVY = "1F4E78";
 
 // Página A4 (11906 DXA de largura) com margens de 1100 DXA (~0,76") de cada lado.
 // CRÍTICO: a largura total da tabela DEVE bater exatamente com este valor, ou
@@ -60,7 +60,7 @@ function evenWidths(n, target = CONTENT_WIDTH_DXA) {
 function cellFn(text, opts = {}) {
   return new TableCell({
     width: { size: opts.width, type: WidthType.DXA },
-    shading: opts.header ? { type: ShadingType.CLEAR, fill: AZUL_TITULO } : undefined,
+    shading: opts.header ? { type: ShadingType.CLEAR, fill: NAVY } : undefined,
     verticalAlign: VerticalAlign.CENTER,
     // Margens internas generosas — margens pequenas (< ~100 DXA) deixam as
     // células com aparência "espremida" em telas menores / apps mobile.
@@ -105,7 +105,7 @@ function renderBlock(b) {
   switch (b.type) {
     case "title":
       return [
-        new Paragraph({ children: [new TextRun({ text: b.text, bold: true, size: 34, color: AZUL_TITULO })], spacing: { after: 100 } }),
+        new Paragraph({ children: [new TextRun({ text: b.text, bold: true, size: 34, color: NAVY })], spacing: { after: 100 } }),
         ...(b.subtitle ? [new Paragraph({ children: [new TextRun({ text: b.subtitle, size: 24, color: "555555" })], spacing: { after: 40 } })] : []),
         ...(b.org ? [new Paragraph({ children: [new TextRun({ text: b.org, size: 20, italics: true, color: "777777" })], spacing: { after: 300 } })] : []),
       ];

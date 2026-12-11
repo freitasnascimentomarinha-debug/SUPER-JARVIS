@@ -29,7 +29,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from classificar_itens import Classificador, eh_fonte_interna  # noqa: E402
+from classificar_itens import Classificador, eh_om  # noqa: E402
 from build_carteira import montar as montar_carteira  # noqa: E402
 
 FONT = "Arial"
@@ -42,12 +42,12 @@ COLS_ITENS = [
     ("ITEM", 7), ("N. ESTOQUE", 13), ("NCB", 6), ("NOMENCLATURA", 34),
     ("ITEM NAME (INC)", 30), ("U.F.", 6), ("QT.", 7), ("CATEGORIA", 30),
     ("CRITICIDADE", 20), ("N. EMPRESAS", 9), ("EMPRESAS APTAS", 42),
-    ("COD. FORNECEDOR", 12), ("E-MAIL", 34), ("REFERENCIA / PN POR EMPRESA", 22),
-    ("UNIDADES INTERNAS", 26), ("ORIGEM CLASSIF.", 15), ("OBSERVACAO", 40),
+    ("CODEMP", 12), ("E-MAIL", 34), ("REFERENCIA / PN POR EMPRESA", 22),
+    ("OM CADASTRADAS", 26), ("ORIGEM CLASSIF.", 15), ("OBSERVACAO", 40),
 ]
 
 COLS_CARTEIRA = [
-    ("COD. FORNECEDOR", 12), ("RAZAO SOCIAL", 46), ("TIPO", 16), ("E-MAIL", 34),
+    ("CODEMP", 12), ("RAZAO SOCIAL", 46), ("TIPO", 16), ("E-MAIL", 34),
     ("ITEM", 7), ("N. ESTOQUE", 13), ("NOMENCLATURA", 34),
     ("ITEM NAME (INC)", 28), ("CATEGORIA", 30), ("U.F.", 6), ("QT.", 7),
     ("REFERENCIA / PN", 22), ("CRITICIDADE", 20), ("N. EMPRESAS DO ITEM", 9),
@@ -79,7 +79,7 @@ def aba_itens(wb, itens, clf):
     cabecalho(ws, [c[0] for c in COLS_ITENS], [c[1] for c in COLS_ITENS])
     for r, it in enumerate(itens, start=2):
         # As colunas K a N sao lidas em conjunto, linha a linha: a n-esima linha
-        # de EMPRESAS APTAS corresponde a n-esima de COD. FORNECEDOR, E-MAIL e PN.
+        # de EMPRESAS APTAS corresponde a n-esima de CODEMP, E-MAIL e PN.
         empresas = it["empresas"]
         sem_emp = "SEM FONTE COMERCIAL"
         valores = [
@@ -90,7 +90,7 @@ def aba_itens(wb, itens, clf):
             "\n".join(f["codemp"] for f in empresas),
             "\n".join(f["email"] or "—" for f in empresas),
             "\n".join(f["referencia"] or "—" for f in empresas),
-            "\n".join(it["unidades_internas"]),
+            "\n".join(it["oms"]),
             it["origem_classificacao"], it["observacao"],
         ]
         cor = clf.cor(it["categoria_id"])
@@ -145,11 +145,11 @@ def aba_carteira(wb, itens, carteira, clf):
                     horizontal="center" if c in (1, 3, 5, 6, 10, 11, 14) else "left")
             linha += 1
 
-    # Itens sem nenhuma empresa entram no fim, para que a aba cubra todos os itens
-    # do processo e nao so os que ja tem fornecedor. Unidade interna aparece marcada no TIPO e
+    # Itens sem nenhuma empresa entram no fim, para que a aba cubra os 494 itens
+    # do pregao e nao so os que ja tem fornecedor. OM aparece marcada no TIPO e
     # sombreada - continua nao sendo fornecedor, so registro de cadastro.
     for it in sorted((i for i in itens if not i["empresas"]), key=lambda i: i["item"]):
-        origens = [("—", unidade, "UNIDADE INTERNA", "") for unidade in it["unidades_internas"]] or \
+        origens = [("—", om, "OM DA MB", "") for om in it["oms"]] or \
                   [("—", "SEM FONTE COMERCIAL", "SEM FONTE", "")]
         for codemp, razao, tipo, email in origens:
             fonte = next((f for f in it["fontes"] if f["razao_social"] == razao), {})
@@ -229,13 +229,13 @@ def indexar_fornecedores(itens):
 
 def aba_fornecedores(wb, forn):
     ws = wb.create_sheet("FORNECEDORES")
-    cabecalho(ws, ["COD. FORNECEDOR", "RAZAO SOCIAL", "TIPO", "E-MAIL", "N. ITENS",
+    cabecalho(ws, ["CODEMP", "RAZAO SOCIAL", "TIPO", "E-MAIL", "N. ITENS",
                    "QT. TOTAL", "CATEGORIAS ATENDIDAS", "ITENS DO PREGAO"],
               [12, 46, 16, 34, 9, 10, 46, 60])
     ordenado = sorted(forn.items(), key=lambda x: -len(x[1]["itens"]))
     for r, (chave, d) in enumerate(ordenado, start=2):
-        if eh_fonte_interna(d["razao"]):
-            tipo = "UNIDADE INTERNA"
+        if eh_om(d["razao"]):
+            tipo = "OM DA MB"
         elif chave.startswith("#"):
             tipo = "EXTERIOR/S.CAD."
         else:
@@ -302,11 +302,11 @@ def aba_resumo(wb, dados, itens, forn, cats, clf):
     for col in "CDE":
         ws.column_dimensions[col].width = 15
 
-    ws["B2"] = dados["cabecalho"].get("orgao") or "ORGAO COMPRADOR"
+    ws["B2"] = dados["cabecalho"].get("om") or "MARINHA DO BRASIL"
     ws["B2"].font = Font(name=FONT, size=13, bold=True, color="1F3864")
     ws["B3"] = f"SEGMENTACAO DO MODELO DE PROPOSTA - {dados['cabecalho'].get('pregao', '')}"
     ws["B3"].font = Font(name=FONT, size=10, bold=True)
-    empresas = sum(1 for d in forn.values() if not eh_fonte_interna(d["razao"]))
+    empresas = sum(1 for d in forn.values() if not eh_om(d["razao"]))
     ws["B4"] = f"{len(itens)} itens | {len(forn)} fontes cadastradas | {empresas} empresas"
     ws["B4"].font = Font(name=FONT, size=9, italic=True)
 
@@ -392,7 +392,7 @@ def main():
     destino, n_revisar, n_pares = gerar(dados, args.out)
     print(f"gerado: {destino}  ({len(dados['itens'])} itens, {n_pares} pares "
           f"item x empresa na aba CARTEIRA, {n_revisar} em REVISAR)")
-    print("Recalcule as formulas do arquivo (ex.: script recalc.py da skill de planilhas):", destino)
+    print("Rode agora: python3 /mnt/skills/public/xlsx/scripts/recalc.py", destino)
 
 
 if __name__ == "__main__":

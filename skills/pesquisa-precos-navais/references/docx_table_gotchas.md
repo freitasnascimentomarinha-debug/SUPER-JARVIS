@@ -1,6 +1,6 @@
 # Armadilhas de formatação de tabelas em .docx (docx-js)
 
-Lições aprendidas gerando o Relatório Gerencial de um processo real (exemplo anonimizado). O
+Lições aprendidas gerando o Relatório Gerencial do processo PE-90043/2026. O
 módulo `scripts/report_builder.js` já resolve todas elas — leia isto antes de
 escrever um gerador de docx do zero, para não reintroduzir os mesmos bugs.
 

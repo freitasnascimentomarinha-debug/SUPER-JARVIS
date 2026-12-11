@@ -1,30 +1,30 @@
 [
   {"type": "title", "text": "RELATÓRIO GERENCIAL DA PESQUISA DE PREÇOS",
-   "subtitle": "Processo PE-00000/AAAA — Aquisição de materiais (exemplo fictício)",
-   "org": "Órgão fictício — Divisão de Compras (exemplo)"},
+   "subtitle": "Processo PE-90043/2026 — Aquisição de Sobressalentes",
+   "org": "Centro de Obtenção da Marinha do Rio de Janeiro (COMRJ) — Seção de Sobressalentes"},
 
   {"type": "h1", "text": "1. Identificação do Processo"},
   {"type": "table", "headers": ["Campo", "Informação"], "widths": [3200, 6300], "rows": [
-    ["Processo", "PE-00000/AAAA"],
-    ["Objeto", "Aquisição de materiais (exemplo fictício)"],
-    ["Total de itens no processo (tabela mestre)", "120"],
-    ["E-mails processados no lote analisado", "8"]
+    ["Processo", "PE-90043/2026"],
+    ["Objeto", "Aquisição de Sobressalentes empregados nos meios navais da Marinha do Brasil"],
+    ["Total de itens no processo (tabela mestre)", "657"],
+    ["E-mails processados no lote analisado", "11"]
   ]},
 
   {"type": "h1", "text": "6. Cobertura de Itens do Processo"},
-  {"type": "table", "headers": ["Faixa de Cobertura", "Quantidade de Itens", "% do Processo (120 itens)"],
+  {"type": "table", "headers": ["Faixa de Cobertura", "Quantidade de Itens", "% do Processo (657 itens)"],
    "widths": [3500, 3000, 3000], "rows": [
-    ["0 orçamentos", "96", "80,0%"],
-    ["1 orçamento", "20", "16,7%"],
-    ["2 orçamentos", "4", "3,3%"],
+    ["0 orçamentos", "525", "79,9%"],
+    ["1 orçamento", "112", "17,0%"],
+    ["2 orçamentos", "20", "3,0%"],
     ["3 ou mais orçamentos", "0", "0,0%"]
   ]},
-  {"type": "p", "text": "Apenas 24 dos 120 itens do processo (20,0%) receberam ao menos um orçamento."},
+  {"type": "p", "text": "Apenas 132 dos 657 itens do processo (20,1%) receberam ao menos um orçamento."},
 
   {"type": "bullets", "items": [
-    "Taxa de resposta: 6 fornecedores retornaram alguma manifestação sobre 8 e-mails processados.",
-    "Concentração de fornecimento: o Fornecedor A concentra 60,0% dos itens orçados."
+    "Taxa de resposta: 8 fornecedores retornaram alguma manifestação sobre 11 e-mails processados.",
+    "Concentração de fornecimento: a Akita Sete concentra 89,4% dos itens orçados."
   ]},
 
-  {"type": "p", "text": "Relatório gerado automaticamente. Este é um exemplo fictício e reduzido do modelo de relatório.", "italics": true, "size": 16, "color": "999999"}
+  {"type": "p", "text": "Relatório gerado automaticamente. Este é um exemplo reduzido — ver o relatório completo do processo PE-90043/2026 gerado nesta mesma sessão para o modelo de 9 seções.", "italics": true, "size": 16, "color": "999999"}
 ]

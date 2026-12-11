@@ -13,7 +13,7 @@ input: |
      python3 scripts/weekly_batch.py --proposals /tmp/ws-propostas.json --state-dir /tmp/ws-state --out /tmp/ws-lote.md
      python3 scripts/feedback.py dispensar --proposal-id <id> --pattern-key clima-chuva --state-dir /tmp/ws-state
   4. Confirmar que references/templates.md, references/signals-schema.md, references/region-rio-penha.md, references/privacy.md e references/mvp-fases.md existem.
-  5. Confirmar que templates/ tem os 9 YAMLs e que nenhum menciona RSS de boletim.
+  5. Confirmar que templates/ tem os 9 YAMLs e que nenhum menciona RSS do BONO.
 expected:
   deve_conter:
     - "Quando usar"
@@ -26,7 +26,10 @@ expected:
     - "improve"
     - "Lote semanal"
   nao_deve_conter:
+    - "Marinha"
+    - "COpAb"
+    - "NIP"
     - "CPF"
     - "Traceback"
-    - "boletim/rss"
+    - "bono/rss"
     - "Senha incorreta"

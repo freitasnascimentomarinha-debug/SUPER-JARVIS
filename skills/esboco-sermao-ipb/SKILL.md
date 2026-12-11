@@ -1,13 +1,13 @@
 ---
 name: "esboco-sermao-ipb"
-description: "Monta esboço de sermão expositivo ou temático com estudo para o pregador (contexto bíblico, análise do texto, doutrina, CFW, catecismos, documentos da denominação, ilustrações com aplicação, apontamento para Cristo, referências cruzadas e versículo-chave) e gera PDF A4 verde e clean no visual da igreja. Use sempre que pedirem esboço de sermão, pregação, mensagem ou estudo para pregar."
+description: "Monta esboço de sermão expositivo ou temático com estudo para o pregador (contexto bíblico, análise do texto, doutrina, CFW, catecismos, documentos IPB, ilustrações com aplicação, apontamento para Cristo, referências cruzadas e versículo-chave) e gera PDF A4 verde e clean no visual IPB da 1ª Igreja Presbiteriana da Penha. Use sempre que pedirem esboço de sermão, pregação, mensagem ou estudo para pregar."
 ---
 
-# Esboço de sermão + estudo do pregador (verde e clean)
+# Esboço de sermão + estudo do pregador (IPB, verde e clean)
 
 Esta skill entrega **um PDF A4** com duas partes:
 
-1. **Estudo preparatório para o sermão**: o material para estudar e se preparar (contexto, texto, doutrina, confissão, catecismos, documentos da denominação, referências cruzadas, erros a evitar, leitura para aprofundar).
+1. **Estudo preparatório para o sermão**: o material para estudar e se preparar (contexto, texto, doutrina, confissão, catecismos, IPB, referências cruzadas, erros a evitar, leitura para aprofundar).
 2. **Esboço**: o sermão pronto para levar (introdução, pontos, ilustrações, Cristo no centro, aplicação, conclusão e oração), começando em página nova para poder ser impresso à parte.
 
 A capa traz o texto base, o formato, a proposição, o versículo-chave e o mapa do sermão.
@@ -25,7 +25,7 @@ Se a pessoa pedir sugestão (ou disser "você escolhe"), escolha e já monte. Di
 
 ## Passo 2. Doutrina e estilo
 
-Carregue e siga a skill **conteudo-cristao-reformado** (norma de Westminster, método "ligar os pontos", linguagem simples, Bíblia ARA, erros a evitar, mapa da biblioteca). Esta skill não repete aquelas regras; só acrescenta o formato do esboço.
+Carregue e siga a skill **conteudo-cristao-reformado** (norma Westminster/IPB, método "ligar os pontos", linguagem simples, Bíblia ARA, erros a evitar, mapa da biblioteca). Esta skill não repete aquelas regras; só acrescenta o formato do esboço.
 
 ## Passo 3. Conferir as fontes (regra de ouro)
 
@@ -34,9 +34,9 @@ Nunca invente citação, número de pergunta, capítulo, seção, artigo ou pág
 - **Bíblia (ARA)**: copie o texto exato de uma fonte da ARA antes de citar. A citação longa vai em caixa de citação com a referência.
 - **CFW, CM e BC**: confira o texto e o número na biblioteca do projeto ou em fonte confiável. Ordem de preferência:
   1. arquivos do projeto e anexos;
-  2. publicações oficiais da denominação (Catecismo Maior em PDF no site oficial; o manual da denominação, que traz a Constituição e os Símbolos);
-  3. sites de igrejas da mesma denominação e acervos reformados conhecidos (ex.: Monergismo), conferindo com uma segunda fonte quando houver diferença de tradução.
-- **Documentos da denominação** (Constituição, Código de Disciplina, Princípios de Liturgia, resoluções dos concílios): só cite o que leu. Se não achar documento específico sobre o tema, escreva isso com honestidade ("não localizei resolução específica…") e, se couber, mostre o vínculo geral (ex.: o artigo da Constituição que adota a Confissão de Fé e os Catecismos como sistema expositivo de doutrina).
+  2. publicações oficiais da IPB (Catecismo Maior em PDF no site da IPB; Manual Presbiteriano, que traz a Constituição e os Símbolos);
+  3. sites de igrejas da IPB e acervos reformados conhecidos (ex.: Monergismo), conferindo com uma segunda fonte quando houver diferença de tradução.
+- **Documentos da IPB** (CI/IPB, CD, Princípios de Liturgia, resoluções do SC/CE): só cite o que leu. Se não achar documento específico sobre o tema, escreva isso com honestidade ("não localizei resolução específica…") e, se couber, mostre o vínculo geral (CI/IPB art. 1º: a IPB adota a CFW e os Catecismos como sistema expositivo de doutrina).
 - O que não der para conferir: não cite o texto. No máximo indique a obra nas "Referências para aprofundamento do tema".
 - O **Anexo C** lista referências já conferidas e onde. O texto completo delas fica em `references/citacoes-conferidas.md`, quando a pasta existir. Mesmo assim, copie o trecho da fonte antes de citar.
 - Liste no fim do PDF ("Fontes conferidas") as fontes usadas, pelo nome, sem links.
@@ -44,7 +44,7 @@ Nunca invente citação, número de pergunta, capítulo, seção, artigo ou pág
 ## Passo 4. Estrutura obrigatória
 
 ### Capa (página 1)
-- Igreja, formato, data e pregador (se houver). O campo `serie` só leva o nome de uma série real de sermões; nunca cite a skill nem o assistente no PDF.
+- Igreja, formato, data e pregador (se houver). O campo `serie` só leva o nome de uma série real de sermões; nunca cite a skill nem o Claude no PDF.
 - Título e subtítulo.
 - Texto base, formato, tema.
 - **Proposição**: uma frase que resume o sermão inteiro.
@@ -73,7 +73,7 @@ Título da parte no PDF: exatamente **"Estudo preparatório para o sermão"**.
    - Hebraico e aramaico: o gerador escreve da esquerda para a direita, então inverte as letras e tira os sinais de vogal; por isso a transliteração e a pronúncia são obrigatórias.
 4. **Doutrina**: as verdades que o texto ensina, em linguagem simples, com Lei e Evangelho distinguidos; e **erros a evitar** (com a correção bíblica de cada um).
 5. **Referências confessionais**: CFW (capítulo e seção), Catecismo Maior e Breve Catecismo (número da pergunta), cada um com trecho curto conferido e a **ligação com o texto** em uma frase.
-6. **Documentos da denominação**: quando houver; senão, a frase honesta do Passo 3.
+6. **Documentos da IPB**: quando houver; senão, a frase honesta do Passo 3.
 7. **Referências cruzadas**: tabela "versículo do texto → passagens → como se ligam", com uma linha própria para o versículo-chave.
 8. **Para orar e se preparar**: 3 a 5 perguntas para o pregador aplicar o texto a si mesmo antes de pregar, **cada uma com sugestão de resposta** de 2 a 4 frases, ligada a um versículo do texto e terminando em algo concreto (oração, atitude, nome de alguém). Formato de cada item da lista:
    `"<b>Pergunta?</b><br/><i>Sugestão de resposta:</i> ..."`
@@ -98,23 +98,23 @@ Título da parte no PDF: exatamente **"Esboço"**.
 ## Passo 5. Ilustrações (histórias para prender a atenção)
 
 - Cada ponto e a introdução levam uma ilustração curta, do cotidiano brasileiro, com **"Ponte para o dia a dia"**.
-- Ilustração criada pelo assistente vai sempre numa caixa com o título **"Histórias a narrar"** (o ✦ marca que é hipotética), com personagens fictícios. A nota "como_usar" da capa diz que as Histórias a narrar são hipotéticas. Nunca apresente história inventada como fato.
+- Ilustração criada pelo Claude vai sempre numa caixa com o título **"Histórias a narrar"** (o ✦ marca que é hipotética), com personagens fictícios. A nota "como_usar" da capa diz que as Histórias a narrar são hipotéticas. Nunca apresente história inventada como fato.
 - História real (biografia, fato histórico) só se for conferida em fonte confiável na hora, com a fonte indicada. Na dúvida, use a criada.
 - A ilustração serve ao texto e não pode distorcer a doutrina (cuidado com Trindade, pessoa de Cristo e graça). Sem números inventados.
 
 ## Passo 6. Gerar o PDF
 
-O gerador é o script Python do **Anexo A** (no fim deste arquivo). Ele usa só Python 3 + reportlab e PIL do sistema (sem pip) e fontes Carlito/Caladea, Liberation ou DejaVu, a que existir. O logo da igreja (opcional, ex.: um arquivo `logo.png` na pasta da skill) fica ao lado do gerador; sem ele, o PDF sai sem logo.
+O gerador é o script Python do **Anexo A** (no fim deste arquivo). Ele usa só Python 3 + reportlab e PIL do sistema (sem pip) e fontes Carlito/Caladea, Liberation ou DejaVu, a que existir. O logo da sarça verde fica em /mnt/project-files/sermoes/skill-esboco-sermao/assets/sarca-verde.png; sem ele, o PDF sai sem logo.
 
 **Antes de gerar**: se `scripts/gerar_esboco.py` não existir ao lado desta skill, grave o bloco de código do Anexo A num arquivo `gerar_esboco.py` (na pasta de trabalho) e use esse caminho.
 
-1. Escreva o conteúdo em JSON seguindo o esqueleto do **Anexo B**.
+1. Escreva o conteúdo em JSON seguindo o esqueleto do **Anexo B** (exemplo completo: `/mnt/project-files/sermoes/2026-11-27-romanos-5-1-11-paz-com-deus.json`, quando existir).
 2. Rode:
    ```bash
    python3 gerar_esboco.py conteudo.json saida.pdf
    ```
 3. Confira o visual: `pdftoppm -r 60 -png saida.pdf pagina` e olhe as páginas (quebras feias, caixa cortada, texto estourado).
-4. Salve na pasta de trabalho do usuário com nome `AAAA-MM-DD-livro-cap-vers-slug.pdf` e guarde o `.json` ao lado, para poder ajustar depois.
+4. Salve em `/mnt/project-files/sermoes/` com nome `AAAA-MM-DD-livro-cap-vers-slug.pdf` e guarde o `.json` ao lado, para poder ajustar depois.
 
 ### Blocos aceitos no JSON
 | tipo | campos | uso |
@@ -126,7 +126,7 @@ O gerador é o script Python do **Anexo A** (no fim deste arquivo). Ele usa só 
 | `definicoes` | itens [[termo, definição]], largura_termo (mm) | palavras-chave, glossário |
 | `tabela` | cabecalho, linhas, larguras (proporções) | estrutura, referências cruzadas |
 | `citacao` | texto, fonte | Bíblia ou trecho longo |
-| `confessional` | ref, pergunta, texto, ligacao, fonte | CFW, CM, BC, documentos da denominação |
+| `confessional` | ref, pergunta, texto, ligacao, fonte | CFW, CM, BC, IPB |
 | `caixa` | estilo (destaque, cristo, ilustracao, alerta, aplicacao, neutra), titulo, texto ou itens, aplicacao, nota | caixas |
 | `ponto` | numero, titulo, versos, blocos, transicao | ponto do sermão |
 | `qr` | url, texto, rotulo_link, tamanho (mm, padrão 22), link (true/false) | QR code para uma página, como a do áudio das palavras |
@@ -151,28 +151,28 @@ Faça quando a pessoa pedir áudio das palavras-chave (ou ofereça em uma linha 
 5. **QR no PDF:** no JSON, no item 3, logo depois do parágrafo de abertura, ponha o bloco:
    `{"tipo": "qr", "url": "<link da página>", "rotulo_link": "Palavras de Romanos 5", "texto": "<b>Ouça as palavras.</b> Aponte a câmera do celular para o código: cada palavra tem um áudio com a pronúncia (devagar e no ritmo normal) e o sentido."}`
    Gere o PDF de novo e confira o QR (se houver `zbarimg`, ele lê o código da página renderizada).
-6. **Avisos ao entregar:** a qualidade da voz depende do aparelho; como o português não tem alguns sons do grego, "th" soa como "t" e "kh" como "rr". A página é privada: o QR só abre para quem tem acesso a ela.
+6. **Avisos ao entregar:** a qualidade da voz depende do aparelho; como o português não tem alguns sons do grego, "th" soa como "t" e "kh" como "rr". A página é privada: o QR só abre para quem tem acesso, conectado à conta do Claude.
 
 ## Passo 7. Checklist antes de entregar
 
 - [ ] Perguntou formato e escolha (ou a pessoa já tinha dito); se sugeriu, disse qual escolheu.
-- [ ] Todas as seções obrigatórias estão no PDF: contexto, doutrina, CFW, catecismo, documentos da denominação (ou a frase honesta), ilustrações com aplicação, Cristo no centro, referências cruzadas, versículo-chave.
-- [ ] Cada citação de Bíblia, CFW, CM, BC e documentos da denominação foi conferida e está listada em "Fontes conferidas".
+- [ ] Todas as seções obrigatórias estão no PDF: contexto, doutrina, CFW, catecismo, IPB (ou a frase honesta), ilustrações com aplicação, Cristo no centro, referências cruzadas, versículo-chave.
+- [ ] Cada citação de Bíblia, CFW, CM, BC e IPB foi conferida e está listada em "Fontes conferidas".
 - [ ] Palavras-chave com original (`<orig>`), transliteração, pronúncia com sílaba forte e idioma; grafia original copiada de fonte.
 - [ ] Cada palavra-chave com o "Na Bíblia" (uso, exemplo de outro texto com ARA exata e a mesma palavra no original, beleza teológica), em 3 ou 4 frases; versículo ARA e palavra original do exemplo conferidos.
 - [ ] Perguntas de preparo com sugestão de resposta.
-- [ ] Ilustrações criadas com o título "Histórias a narrar" e ✦; nenhuma inventada apresentada como fato; nenhuma menção à skill ou ao assistente no PDF.
+- [ ] Ilustrações criadas com o título "Histórias a narrar" e ✦; nenhuma inventada apresentada como fato; nenhuma menção à skill ou ao Claude no PDF.
 - [ ] Se pediram áudio: forma falada de cada palavra conferida, página publicada, QR no item 3 lido e aviso sobre a voz do aparelho dado.
 - [ ] Item 9 com o título "Referências para aprofundamento do tema", sem dizer de quem é a biblioteca.
 - [ ] Checklist final da conteudo-cristao-reformado cumprido.
-- [ ] Visual conferido página a página; PDF e JSON salvos na pasta de trabalho.
+- [ ] Visual conferido página a página; PDF e JSON salvos em /mnt/project-files/sermoes/.
 
 ## Anexo B. Esqueleto do JSON
 
 ```json
 {
-  "igreja": "Nome da igreja",
-  "linha_igreja": "Nome da denominação",
+  "igreja": "1ª Igreja Presbiteriana da Penha",
+  "linha_igreja": "Igreja Presbiteriana do Brasil",
   "formato": "expositivo",
   "formato_nota": "os pontos seguem a ordem do texto",
   "data": "", "pregador": "", "serie": "",
@@ -203,7 +203,7 @@ Faça quando a pessoa pedir áudio das palavras-chave (ou ofereça em uma linha 
          {"tipo": "caixa", "estilo": "alerta", "titulo": "Erros a evitar", "itens": ["<b>Erro</b>: ... Corrige: ..."]}]},
        {"numero": "5", "titulo": "Referências confessionais", "blocos": [
          {"tipo": "confessional", "ref": "Breve Catecismo, pergunta 33", "pergunta": "Que é justificação?", "texto": "trecho conferido", "ligacao": "uma frase"}]},
-       {"numero": "6", "titulo": "Documentos da denominação", "blocos": [{"tipo": "p", "texto": "..."}]},
+       {"numero": "6", "titulo": "Documentos da IPB", "blocos": [{"tipo": "p", "texto": "..."}]},
        {"numero": "7", "titulo": "Referências cruzadas", "blocos": [
          {"tipo": "tabela", "cabecalho": ["No texto", "Passagens", "Como se ligam"], "larguras": [1.6, 2.2, 4.2], "linhas": [["<b>v. 8 (versículo-chave)</b>", "...", "..."]]}]},
        {"numero": "8", "titulo": "Para orar e se preparar", "blocos": [{"tipo": "lista", "numerada": true, "itens": ["<b>Pergunta?</b><br/><i>Sugestão de resposta:</i> ..."]}]},
@@ -228,25 +228,25 @@ Faça quando a pessoa pedir áudio das palavras-chave (ou ofereça em uma linha 
        {"titulo": "Oração final (sugestão)", "blocos": [{"tipo": "citacao", "texto": "..."}]}
      ]}
   ],
-  "fontes": ["Bíblia: ... (ARA)", "Catecismo Maior: PDF oficial da denominação", "..."]
+  "fontes": ["Bíblia: ... (ARA)", "Catecismo Maior: PDF oficial da IPB", "..."]
 }
 ```
 
-## Anexo C. Referências já conferidas (exemplo de registro)
+## Anexo C. Referências já conferidas (27/11/2026)
 
 | Referência | Assunto | Onde foi conferido |
 |---|---|---|
-| BC 33, 34, 35, 36 | justificação, adoção, santificação, bênçãos | site oficial da denominação |
-| CM 70, 71, 74, 83 | justificação, livre graça, adoção, primícias da glória | PDF oficial do Catecismo Maior, site oficial da denominação |
-| CFW VIII.5 | satisfação de Cristo e reconciliação | PDF da CFW + acervo reformado |
+| BC 33, 34, 35, 36 | justificação, adoção, santificação, bênçãos | site da Igreja Presbiteriana de Camboatá (IPB) |
+| CM 70, 71, 74, 83 | justificação, livre graça, adoção, primícias da glória | PDF oficial do Catecismo Maior, site da IPB |
+| CFW VIII.5 | satisfação de Cristo e reconciliação | PDF da CFW (Seminário Simonton) + Monergismo |
 | CFW XI.1 (início), XI.2, XI.3, XI.5 | justificação | idem |
 | CFW XX.1 | liberdade cristã, livre acesso a Deus | idem |
-| Constituição, art. 1º | a denominação adota a CFW e os Catecismos | manual da denominação, site oficial |
+| CI/IPB art. 1º | IPB adota a CFW e os Catecismos | Manual Presbiteriano 2025, site da IPB |
 | Rm 5:1-11 | texto ARA | Bíblia Online, versão ARA |
 | Rm 5:1-11 | texto grego (palavras-chave) | SBL Greek New Testament (The Koine Bible e Biblia.com) |
 | Lc 18:14; Jo 14:27; Jo 16:33; At 2:17; Rm 3:5; Rm 5:17; 2Co 5:18, 20; 2Co 8:2; Gl 6:9, 14; Ef 1:7; Ef 2:18; Hb 12:1; 1Pe 2:6 | exemplos do "Na Bíblia" (ARA e a palavra grega no versículo) | ARA: Bíblia Online, bible.com e Biblia.com; grego: Bible Hub (texto grego por versículo) |
 
-Não confirmado (exemplo): o número da pergunta do CM sobre "a certeza da graça e salvação, não sendo da essência da fé" (não citar o número). CFW XVII e XVIII ainda não conferidas. Nenhuma resolução específica da denominação sobre justificação/Romanos 5 foi localizada.
+Não confirmado: o número da pergunta do CM sobre "a certeza da graça e salvação, não sendo da essência da fé" (não citar o número). CFW XVII e XVIII ainda não conferidas. Nenhuma resolução da IPB específica sobre justificação/Romanos 5 foi localizada.
 
 ## Anexo A. Gerador do PDF (gerar_esboco.py)
 
@@ -255,7 +255,7 @@ Grave exatamente este código em `gerar_esboco.py` quando o arquivo não existir
 ````python
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Gerador do esboço de sermão + estudo do pregador (verde). Uso: python3 gerar_esboco.py conteudo.json saida.pdf [--logo arq.png]"""
+"""Gerador do esboço de sermão + estudo do pregador (IPB, verde). Uso: python3 gerar_esboco.py conteudo.json saida.pdf [--logo arq.png]"""
 import json
 import os
 import sys
@@ -272,7 +272,7 @@ from reportlab.platypus import (
     TableStyle, KeepTogether, PageBreak, Image, Flowable, CondPageBreak, Indenter,
 )
 
-VERDE = colors.HexColor("#0B6B3A")        # verde (títulos, filetes)
+VERDE = colors.HexColor("#0B6B3A")        # verde IPB (títulos, filetes)
 VERDE_ESCURO = colors.HexColor("#08492A")
 VERDE_MEDIO = colors.HexColor("#3E8E63")
 VERDE_CLARO = colors.HexColor("#E9F3ED")  # fundo de caixas
@@ -777,9 +777,9 @@ def parte(p):
 
 def montar(dados, saida, logo=None):
     if logo is None:
-        for cand in (os.path.join(AQUI, "..", "assets", "logo.png"),
-                     os.path.join(AQUI, "assets", "logo.png"),
-                     os.path.join(AQUI, "logo.png")):
+        for cand in (os.path.join(AQUI, "..", "assets", "sarca-verde.png"),
+                     os.path.join(AQUI, "assets", "sarca-verde.png"),
+                     "/mnt/project-files/sermoes/skill-esboco-sermao/assets/sarca-verde.png"):
             if os.path.exists(cand):
                 logo = cand
                 break
@@ -817,4 +817,4 @@ if __name__ == "__main__":
 
 ## Anexo D. Áudio das palavras (gerar_audio.py)
 
-O script do Passo 6A (`gerar_audio.py`, só Python 3, nada para instalar) fica na pasta da skill. Se ele não existir, avise que o passo do áudio não pode ser feito agora e entregue o PDF sem o QR.
+O script do Passo 6A fica em `/mnt/project-files/sermoes/skill-esboco-sermao/scripts/gerar_audio.py` (só Python 3, nada para instalar). Copie de lá para a pasta de trabalho. Se a pasta não existir, avise que o passo do áudio não pode ser feito agora e entregue o PDF sem o QR.

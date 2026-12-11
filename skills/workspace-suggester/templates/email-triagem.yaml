@@ -1,5 +1,5 @@
 # Triagem de e-mail (lista do Jarvis, §3.2; junção §5)
-# Fonte: conectores existentes (Gmail/e-mail) — a skill usa o que o Muse já
+# Fonte: conectores existentes (Gmail/Zimbra) — a skill usa o que o Muse já
 # tem conectado; nenhuma senha nova, nenhuma credencial guardada.
 id: email-triagem
 title: "Triagem de E-mail"
@@ -9,17 +9,17 @@ triggers:
   - "tema e-mail >= 3x em 14 dias"
 ganho_min_mes: 50
 esforco_min: 30
-privacy_note: "Usa os conectores já autorizados (Gmail/e-mail). Nenhuma senha nova; nada de e-mail sai da máquina."
+privacy_note: "Usa os conectores já autorizados (Gmail/Zimbra). Nenhuma senha nova; nada de e-mail sai da máquina."
 widgets:
   - id: inbox_triage
     type: email_summary
     title: "Caixa de entrada — resumo"
-    source: "gmail / e-mail (conectores existentes)"
+    source: "gmail / zimbra (conectores existentes)"
     refresh: "0 8,12,15 * * *"
   - id: pending_actions
     type: email_actions
     title: "E-mails que pedem ação"
-    source: "gmail / e-mail (conectores existentes)"
+    source: "gmail / zimbra (conectores existentes)"
 actions:
   - "o que chegou de importante? -> lê inbox_triage"
   - "tem e-mail do condomínio? -> filtra pending_actions"

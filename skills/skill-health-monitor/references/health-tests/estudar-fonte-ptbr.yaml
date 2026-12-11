@@ -13,5 +13,5 @@ expected:
   nao_deve_conter:
     - "Traceback"
     - "paywall"
-    - "dado pessoal"
+    - "NIP"
     - "login pago"

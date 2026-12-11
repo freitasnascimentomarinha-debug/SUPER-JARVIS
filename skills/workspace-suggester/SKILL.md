@@ -6,7 +6,7 @@ compatibility: "Python 3 stdlib apenas, sem dependências. Roda no Muse; a vers�
 
 # Workspace Suggester — espaços que se sugerem
 
-> **v1.0 — criada em 10/12/2026.** Desenho juntado validado pelo Marcus na noite de 09/12/2026: pesquisa profunda do Jarvis (nenhum match exato no mundo — SkillNet Nível 3 é só visão, Basedash/Zapier/Dots são parciais) + desenho do Hermes (25+ projetos, APIs do Brasil, MVP em 6 fases) + junção (3 camadas, dedup, espaço do dia, lote semanal). Rascunho no Muse; instalação no Hermes só com aprovação dele. **Privacidade:** o estado da skill (sinais, propostas, feedback) é dado do usuário e nunca vai para o repositório público; a skill contém os padrões da região dele (Rio/Penha) e o catálogo local dele como exemplo — sanitizar antes de qualquer publicação.
+> **v1.0 — criada em 10/12/2026.** Desenho juntado validado pelo Marcus na noite de 09/12/2026: pesquisa profunda do Jarvis (nenhum match exato no mundo — SkillNet Nível 3 é só visão, Basedash/Zapier/Dots são parciais) + desenho do Hermes (25+ projetos, APIs do Brasil, MVP em 6 fases) + junção (3 camadas, dedup, espaço do dia, lote semanal). Rascunho no Muse; instalação no Hermes só com aprovação dele. **Privacidade:** o estado da skill (sinais, propostas, feedback) é dado do usuário e nunca vai para o repositório público; a skill contém os padrões da região dele (Rio/Penha) e o catálogo local dele como exemplo — publicada no SUPER-JARVIS na versão integral por decisão do Marcus (11/12/2026); os padrões regionais servem de exemplo para colegas da mesma região.
 
 ## Quando usar (e quando NÃO usar)
 
@@ -157,11 +157,11 @@ Os templates moram em `templates/` (um YAML por template). A biblioteca nasce de
 | `transporte-rj.yaml` | SuperVia/Metrô/BRT 3+ vezes | Horários e alertas (verificar) | 40 min | 25 min |
 | `saude.yaml` | Saúde 3+ vezes | Health Connect | 30 min | 20 min |
 | `rotina-igreja-condominio.yaml` | Condomínio/igreja 3+ vezes | Calendário | 40 min | 25 min |
-| `email-triagem.yaml` | E-mail 3+ vezes | Conectores existentes (Gmail/e-mail) | 50 min | 30 min |
+| `email-triagem.yaml` | E-mail 3+ vezes | Conectores existentes (Gmail/Zimbra) | 50 min | 30 min |
 | `documentos-estudos.yaml` | Documentos/estudos 3+ vezes | PDFs e arquivos locais | 30 min | 20 min |
 | `espaco-do-dia.yaml` | Vários blocos juntos (clima+agenda+contas+notícias) | Composição dos blocos acima | 90 min | 45 min |
 
-**Ajuste da junção:** o template de rotina/condomínio/igreja **compõe o espaço do dia** — não é um espaço separado. E **não existe RSS de boletim** (era hipotético; foi removido do desenho) — o template de documentos usa PDFs e arquivos locais, nunca um feed inventado.
+**Ajuste da junção:** o template de rotina/condomínio/igreja **compõe o espaço do dia** — não é um espaço separado. E **não existe RSS do BONO** (era hipotético; foi removido do desenho) — o template de documentos usa PDFs e arquivos locais, nunca um feed inventado.
 
 ## Verificar antes de entregar
 
@@ -178,10 +178,10 @@ Os templates moram em `templates/` (um YAML por template). A biblioteca nasce de
 - **Nunca propor o que já existe sem antes propor melhorar o existente.**
 - **Nunca propor com confiança abaixo de 0,6, nem com 1 sugestão ativa pendente.**
 - **Nunca interromper na hora** — proposta vai para o lote semanal, não para o meio da conversa.
-- **Nunca inventar fonte de dados** — o RSS de boletim não existe; rotas de API marcadas "verificar" só entram depois de confirmadas.
+- **Nunca inventar fonte de dados** — o RSS do BONO não existe; rotas de API marcadas "verificar" só entram depois de confirmadas.
 - **Nunca ler chaves, segredos ou dados privados** — nem `.env`, nem `~/.ssh`, nem `~/.aws`, nem credenciais embutidas.
 - **Nunca enviar sinal, proposta ou feedback para fora da máquina do usuário** — percepção e aprendizado são locais.
-- **Nunca instalar no Hermes ou publicar no repositório público sem a decisão do Marcus.**
+- **Nunca instalar no Hermes sem a decisão do Marcus.** Publicação no repositório: aprovada por ele em 11/12/2026 (versão integral, para os colegas de trabalho).
 
 ## Erros comuns
 
@@ -202,7 +202,7 @@ Ao terminar, responda em pt-BR, curto: o que foi detectado, qual espaço foi sug
 2. **10/12/2026 — 3 camadas, não só chat.** Região (Rio/Penha) e apps que a pessoa já usa são fontes de percepção independentes do chat — decisão do desenho juntado, não do Hermes (que só via o chat).
 3. **10/12/2026 — Dedup antes de propor.** Espaço que já existe vira "melhorar o existente", nunca "criar outro". Lista de espaços do usuário lida do estado, não assumida.
 4. **10/12/2026 — Lote semanal, não interrupção.** Uma proposta por vez, apresentada no lote da semana via Painel dos Jarvis. Base: a literatura da pesquisa profunda (ajuda certa na hora errada destrói a confiança).
-5. **10/12/2026 — RSS de boletim fora.** Hipotético, não existe — removido do desenho juntado. O template de documentos usa PDFs e arquivos locais.
+5. **10/12/2026 — RSS do BONO fora.** Hipotético, não existe — removido do desenho juntado. O template de documentos usa PDFs e arquivos locais.
 6. **10/12/2026 — Template de rotina compõe o espaço do dia.** O Template D do Hermes (Rotina/Condomínio/Igreja) não é espaço separado; seus blocos entram no espaço do dia.
 7. **10/12/2026 — Rotas de API de contas marcadas "verificar".** Infosimples, HathData e API oficial da Light vieram da pesquisa do Hermes como rotas encontradas, não confirmadas — a skill marca e só usa depois de verificação.
 8. **10/12/2026 — Números de ganho/esforço são estimativas iniciais.** Servem para ordenar o lote; o feedback real calibra. Não são medições.

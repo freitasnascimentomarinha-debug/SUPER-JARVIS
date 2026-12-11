@@ -1,0 +1,8 @@
+body{font-family:Arial,Helvetica,sans-serif;font-size:10.5pt;line-height:1.45;color:#222;max-width:none;margin:0}
+h1{color:#1F3864;font-size:18pt;border-bottom:2px solid #1F3864;padding-bottom:4px;page-break-before:always}
+h1:first-of-type{page-break-before:avoid}
+h2{color:#1F3864;font-size:13pt;margin-top:18px}h3{color:#2F5496;font-size:11pt}
+table{border-collapse:collapse;width:100%;font-size:9pt;margin:8px 0;page-break-inside:auto}
+th,td{border:1px solid #999;padding:4px 6px;vertical-align:top}th{background:#D9E2F3}
+code{font-size:9pt;background:#f2f2f2;padding:0 2px}pre{background:#f2f2f2;padding:8px;font-size:8.5pt;white-space:pre-wrap}
+.capa{text-align:center;padding-top:200px;page-break-after:always}.capa h1{border:none;page-break-before:avoid;font-size:26pt}

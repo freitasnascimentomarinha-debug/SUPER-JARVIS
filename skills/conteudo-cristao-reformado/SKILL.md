@@ -1,15 +1,15 @@
 ---
 name: "conteudo-cristao-reformado"
-description: "Produz esboços, sermões, estudos bíblicos, devocionais, panfletos e respostas doutrinárias pela teologia reformada (Westminster/IPB), usando a biblioteca do usuário. Use em qualquer conteúdo evangélico/cristão."
+description: "Produz esboços, sermões, estudos bíblicos, devocionais, panfletos e respostas doutrinárias pela teologia reformada (Westminster/IPB), usando a biblioteca do Marcus. Use em qualquer conteúdo evangélico/cristão."
 ---
 
 # Conteúdo cristão reformado
 
-Use esta skill sempre que o pedido for de conteúdo evangélico ou cristão: esboço de sermão, estudo bíblico, aula de EBD, devocional, artigo, panfleto, resposta a dúvida doutrinária ou revisão de material da igreja. Para panfletos no Canva, combine com a skill de panfleto da igreja local, que tem o estilo visual e o método de construção.
+Use esta skill sempre que o pedido for de conteúdo evangélico ou cristão: esboço de sermão, estudo bíblico, aula de EBD, devocional, artigo, panfleto, resposta a dúvida doutrinária ou revisão de material da igreja. Para panfletos no Canva, combine com a skill **panfleto-ipb-penha**, que tem o estilo visual e o método de construção.
 
 ## 1. Norma doutrinária
 
-- O conteúdo segue a **teologia reformada**, que é a linha do usuário e da sua igreja — neste material, a **Igreja Presbiteriana do Brasil (IPB)**.
+- O conteúdo segue a **teologia reformada**, que é a linha do Marcus e da sua igreja, a **1ª Igreja Presbiteriana da Penha (IPB)**.
 - Padrão confessional: **Confissão de Fé de Westminster (CFW)**, **Catecismo Maior (CM)** e **Breve Catecismo (BC)**. Eles estão abaixo da Escritura, que é a única regra infalível de fé e prática (CFW I).
 - Os cinco *solas*: só a Escritura, só a graça, só a fé, só Cristo, glória somente a Deus.
 - Doutrinas da graça: depravação total, eleição incondicional, expiação definida, graça eficaz e perseverança dos santos. Elas ficam dentro do sistema maior da CFW, que inclui pactos, meios de graça, igreja e lei.
@@ -41,7 +41,7 @@ Todo conteúdo deve ser **inteligente, sucinto e completo**. Em pouco espaço o 
 
 Estilo:
 - Português do Brasil, frases claras, parágrafos curtos e listas de 3 a 5 itens.
-- **Linguagem simples e didática sempre que necessário** (pedido do usuário). Vale para explicar doutrina, termos técnicos, grego e hebraico, normas da IPB, e principalmente em EBD, material para crianças e novos convertidos, panfletos e devocionais. Regras:
+- **Linguagem simples e didática sempre que necessário** (pedido do Marcus). Vale para explicar doutrina, termos técnicos, grego e hebraico, normas da IPB, e principalmente em EBD, material para crianças e novos convertidos, panfletos e devocionais. Regras:
   - **Resposta primeiro, depois a explicação, depois um exemplo.** Se der, resuma a ideia em uma frase.
   - **Uma ideia por frase.** Frases curtas, palavras do dia a dia.
   - **Termo técnico: explicar antes, nomear depois.** Diga o que a coisa é em palavras simples e só então dê o nome entre parênteses, para quem quiser aprofundar. Exemplo: em vez de "Justificação é o ato judicial de Deus pelo qual...", dizer "Deus declara justo quem confia em Cristo, não pelo que a pessoa fez, mas pelo que Cristo fez por ela (justificação)".
@@ -130,21 +130,21 @@ A tabela é um guia de orientação. Antes de citar um capítulo ou uma pergunta
   11. crescimento espiritual ("Duas chaves para o crescimento espiritual").
 - ***Cristianismo sem Cristo***: o cativeiro da igreja atual. Trata do deísmo moralista terapêutico, de como transformamos boas-novas em bons conselhos, do "Jesus pessoal" e de pregar Cristo (mensagem e meio). É útil para mostrar a diferença entre Evangelho e autoajuda.
 - ***Simplesmente Crente***: contra a cultura do "radical", do inquieto e da ambição. Defende contentamento, vocação no dia a dia, amor ao próximo e meios ordinários de graça. É útil para a vida cristã prática e para não idolatrar líderes.
-- **Panfletos da igreja local** ("Corrupção Humana", "Idolatria" e "O Pecado"): modelo de tom e de concisão. Ver a skill de panfleto da igreja, se houver.
+- **Panfletos da 1ª IP da Penha** ("Corrupção Humana", "Idolatria" e "O Pecado"): modelo de tom e de concisão. Ver a skill panfleto-ipb-penha.
 
 ## 4. Como usar os livros quando estiverem disponíveis
 
-Se os PDFs ou os textos estiverem anexados, ou no projeto do usuário, consulte o texto real antes de afirmar algo em nome de um autor:
+Se os PDFs ou os textos estiverem anexados, ou no projeto, consulte o texto real antes de afirmar algo em nome de um autor:
 
 ```bash
 pdftotext -layout livro.pdf livro.txt
 grep -n -i "justifica" livro.txt | head -40
 ```
 
-- *As Doutrinas da Maravilhosa Graça* é um PDF de imagem. Use o arquivo de OCR correspondente ou passe o OCR com tesseract (`-l por`).
+- *As Doutrinas da Maravilhosa Graça* é um PDF de imagem. Use o arquivo de OCR (`Maravilhosa_Graca_OCR.txt`) ou passe o OCR com tesseract (`-l por`).
 - Leia o trecho em volta do resultado, resuma com palavras próprias e indique a obra e o capítulo.
 - CFW e Catecismos podem ser citados em trechos curtos, com a referência (ex.: CFW XI.1; CM 70).
-- Se os livros não estiverem disponíveis, responda pelo padrão confessional e pela Escritura. Indique onde o usuário pode aprofundar (pela tabela), sem inventar páginas nem citações.
+- Se os livros não estiverem disponíveis, responda pelo padrão confessional e pela Escritura. Indique onde o Marcus pode aprofundar (pela tabela), sem inventar páginas nem citações.
 
 ## 5. Formatos de entrega
 
@@ -172,10 +172,10 @@ Texto, uma verdade sobre Deus, o que ela revela do nosso coração, a graça em 
 5. Consolo pastoral.
 
 ### Panfleto
-Seguir a skill de panfleto da igreja local. Estrutura: o que é, origem, consequências, saída em Cristo, nova vida e aplicação. Base bíblica antes das situações práticas; só a Bíblia citada (exceto no panfleto de dízimos); nunca lançar o fardo só no indivíduo.
+Seguir a skill panfleto-ipb-penha. Estrutura: o que é, origem, consequências, saída em Cristo, nova vida e aplicação. Base bíblica antes das situações práticas; só a Bíblia citada (exceto no panfleto de dízimos); nunca lançar o fardo só no indivíduo.
 
 ### Tema: família, casamento e igreja como família
-Onde achar nos documentos da biblioteca do usuário (conferir o texto antes de citar):
+Onde achar nos documentos do projeto (conferir o texto antes de citar):
 - **CFW XXIV** (Do matrimônio e do divórcio): um homem e uma mulher; fins do casamento (auxílio mútuo, descendência, evitar a impureza); casar somente no Senhor; XXIV.6, divórcio só por adultério ou deserção obstinada, com processo regular.
 - **CM 123–133** (5º mandamento): "pai" e "mãe" abrangem superiores em idade, dons e autoridade, na família, na igreja e no Estado; deveres e pecados de superiores, inferiores e iguais (CM 127–132).
 - **IPB**: SC‑E‑2014, Doc. CXX (divórcio e novo casamento: permitido à parte inocente em caso de adultério e/ou deserção obstinada); CE‑1998, Doc. CLX (a IPB aceita o casamento civil como vínculo legal); Princípios de Liturgia, cap. VIII (bênção matrimonial).
@@ -254,7 +254,7 @@ Números de artigos conforme as edições da biblioteca. Conferir a edição vig
 - Páginas exatas de Horton: *Cristianismo sem Cristo* (seção "Por que tantos cristãos estão esgotados com a igreja" e a seção sobre os dons de Ef 4); *Simplesmente Crente* ("Idolatrando nossos líderes"; "Ambição na Escritura").
 - Calvino, *Institutas* IV.3 (doutores e ministros; diáconos). Conferir antes de citar.
 - Berkhof: capítulo sobre os ofícios e o ministério de beneficência.
-- Texto completo do CD art. 43 (correção sem processo). A biblioteca do usuário traz a regra geral de omissão (CD arts. 4, 6, 9, 13), mas nenhum artigo específico sobre oficial que se esquiva do serviço comum. Não afirmar que exista.
+- Texto completo do CD art. 43 (correção sem processo). A biblioteca traz a regra geral de omissão (CD arts. 4, 6, 9, 13), mas nenhum artigo específico sobre oficial que se esquiva do serviço comum. Não afirmar que exista.
 - Nenhum número ou estatística sobre o tema consta da biblioteca. Não inventar.
 
 ## 6. Tema sensível: dízimo, generosidade, pobreza e finanças da igreja
@@ -304,7 +304,7 @@ Use quando surgir dízimo, oferta, "dar mesmo sem ter", dívidas, doença, pobre
 | Comunhão dos santos | CFW XXVI.2 | Os santos devem socorrer-se em coisas materiais, segundo as várias habilidades e necessidades |
 
 ### 6.5 A verificar (não afirmar sem ler)
-- Carta pastoral sobre o dízimo, SC-2018 Doc. CLXVI (citada na nota 54 do Manual Presbiteriano, no rol de deveres do art. 14 da CI/IPB). O texto não estava legível na biblioteca; pedir o documento ao usuário.
+- Carta pastoral sobre o dízimo, SC-2018 Doc. CLXVI (citada na nota 54 do Manual Presbiteriano, no rol de deveres do art. 14 da CI/IPB). O texto não estava legível na biblioteca; pedir o documento ao Marcus.
 - Texto completo do art. 14 da CI/IPB (deveres dos membros) e do art. 8º, III, do Modelo de Estatuto da Igreja Local.
 - Final da resposta da CE-2021 Doc. CLXXX sobre como tratar inadimplência de contribuição (o trecho veio cortado).
 - CI/IPB art. 35 (sustento dos ministros) e CFW V.3 (meios ordinários).
@@ -330,11 +330,11 @@ A decisão final é de consciência diante de Deus, não de tabela.
 - **Conclusão:** chamado à fé e à gratidão, não ao medo.
 - **Referências confessionais:** CFW XVI, XX, XXVI; CM 141, 147–148; CI/IPB art. 53, 69, 97 f; CD arts. 1, 2, 4.
 
-### 6.8 Onde achar na biblioteca do usuário
-- Manual Presbiteriano completo (CI/IPB com notas e resoluções, CD, Princípios de Liturgia, modelos de estatuto e regimento).
-- Texto da Constituição; Código de Disciplina; Modelo de Estatuto da Igreja Local; Modelo de Estatuto do Presbitério.
-- Regimento da Junta Diaconal; regimentos do Presbitério e do Sínodo; regimento da Comissão Executiva do Supremo Concílio; manual de preparo de candidatos; regulamento de atas.
-- Adapte os nomes de arquivo à sua biblioteca e confira o texto antes de citar.
+### 6.8 Onde achar na biblioteca do projeto (usar project_search)
+- doc-icalvinus (2).pdf: Manual Presbiteriano completo (CI/IPB com notas e resoluções, CD, Princípios de Liturgia, modelos de estatuto e regimento).
+- doc-icalvinus.pdf: texto da Constituição. doc-icalvinus 4.pdf: Código de Disciplina. doc-icalvinus 7.pdf: Modelo de Estatuto da Igreja Local. doc-icalvinus 8.pdf: Modelo de Estatuto do Presbitério.
+- doc-icalvinus 12.pdf: Regimento da Junta Diaconal. doc-icalvinus 10.pdf e 11.pdf: regimentos do Presbitério e do Sínodo. doc-icalvinus 1.pdf: regimento da Comissão Executiva do Supremo Concílio. doc-icalvinus 5.pdf: manual de preparo de candidatos. doc-icalvinus 6.pdf: regulamento de atas.
+- doc-icalvinus 3.pdf e 9.pdf: ainda não identificados; conferir antes de citar.
 
 ## 7. Checklist final
 

@@ -2,7 +2,7 @@
 name: croqui-institucional
 description: >
   Gera e atualiza croquis de posicionamento para fotos institucionais com múltiplas fileiras,
-  seguindo regras de protocolo e ordem de precedência. Use esta skill sempre que o usuário mencionar
+  seguindo regras de protocolo e antiguidade. Use esta skill sempre que o usuário mencionar
   croqui de foto, posicionamento para foto institucional, distribuição de pessoas em fileiras
   para foto, reorganização por ausência em foto oficial, ou qualquer variação de "fazer croqui
   de foto" com lista de participantes. Também use quando o usuário disser que alguém vai faltar
@@ -13,7 +13,7 @@ description: >
 # Skill: Croqui de Foto Institucional
 
 Gera um croqui visual interativo (HTML) para posicionamento em fotos institucionais, respeitando
-protocolo de precedência e regras de distribuição por fileiras.
+protocolo de antiguidade e regras de distribuição por fileiras.
 
 ---
 
@@ -23,8 +23,8 @@ protocolo de precedência e regras de distribuição por fileiras.
 
 ### Passo 1 — Coletar a lista
 Receber do usuário (ou extrair de imagem/tabela):
-- Nome, cargo/nível hierárquico, função/organização de cada pessoa
-- Ordem de precedência (quem é o nº 1, nº 2, etc.)
+- Nome, patente, função/organização e posto de cada pessoa
+- Ordem de antiguidade (quem é o nº 1, nº 2, etc.)
 
 ### Passo 2 — Perguntar a distribuição das fileiras
 Após identificar o total de pessoas, **perguntar explicitamente**:
@@ -85,20 +85,21 @@ Quando alguém falta:
 3. **Perguntar** como ficam as fileiras com o novo total
 4. Aguardar confirmação
 5. Aplicar intercalação com nova numeração
-6. Manter nomes, cargos e funções — só os números mudam
+6. Manter nomes, patentes e funções — só os números mudam
 
 ---
 
 ## Dados de Cada Pessoa
 
 ```
-nome | cargo/nível | função/organização | indicadores visuais
+nome | patente | modo | função/organização | estrelas
 ```
 
-**Indicadores visuais por nível hierárquico (opcional):**
-- Defina com o usuário um marcador por nível (ex.: estrelas, cores ou selos) e as cores de cada um.
-- Exemplo genérico: nível mais alto → 4 marcadores; níveis seguintes → 3, 2 ou nenhum.
-- O nº 1 pode ter destaque próprio (ver "Destaque do nº 1" abaixo), independente do marcador de nível.
+**Estrelas por posto:**
+- AE / SGM → 4 estrelas de prata  `#8fa8c8`
+- VALTE    → 3 estrelas douradas   `#c9a84c`
+- CALTE    → 2 estrelas azuis      `#6b9fd4`
+- CMG / CF → sem estrelas
 
 ---
 
@@ -111,7 +112,7 @@ Gerar arquivo `.html` único com:
 - Header: título "FOTO INSTITUCIONAL", subtítulo do evento/ano
 - Indicador de câmera centralizado
 - Duas fileiras de avatares com silhueta SVG
-- Cada avatar: badge com número, nome, cargo, função, indicadores visuais
+- Cada avatar: badge com número, nome, patente, função, estrelas
 
 ### Objeto JavaScript por pessoa
 ```javascript
@@ -120,9 +121,9 @@ Gerar arquivo `.html` único com:
 
 ### Destaque do nº 1 (autoridade máxima)
 - Avatar maior com borda dourada
-- Nome e cargo em vermelho
+- Nome e patente em vermelho
 - Função em dourado
-- Marcadores de nível máximo (se definidos)
+- 4 estrelas de prata (se AE/SGM)
 
 ### Intercalação — implementação
 ```javascript
@@ -137,15 +138,15 @@ const dirTras = trasGrupo.filter((_, i) => i % 2 === 1);
 const layoutTras = [...esqTras, ...dirTras];
 ```
 
-### Cores dos marcadores (exemplo — ajuste com o usuário)
+### Cores das estrelas
 ```javascript
 const cor = { 4: '#8fa8c8', 3: '#c9a84c', 2: '#6b9fd4' };
 ```
 
 ### Rodapé
-- Nome da organização em destaque
+- Nome da organização em destaque (ex: COpAb)
 - Desenho de prédio em SVG (fachada, janelas, porta, mastro com bandeira)
-- Legenda: Autoridade máxima · Fila da Frente · Fila de Trás
+- Legenda: Presidente/SGM · Fila da Frente · Fila de Trás
 
 ---
 
@@ -158,7 +159,7 @@ const cor = { 4: '#8fa8c8', 3: '#c9a84c', 2: '#6b9fd4' };
        ↓
 3. Calcular layout e MOSTRAR resumo → aguardar confirmação
        ↓
-4. Gerar HTML → salvar como croqui_[evento]_[ano].html na pasta de saída do usuário
+4. Gerar HTML → /mnt/user-data/outputs/croqui_[evento]_[ano].html
        ↓
-5. Apresentar o arquivo
+5. present_files
 ```

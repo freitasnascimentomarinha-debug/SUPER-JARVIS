@@ -46,7 +46,7 @@ com todos os itens processados e rode:
 
 ```bash
 python3 scripts/build_mapa.py itens.json Mapa_Comparativo_Web.xlsx
-python3 <script de recálculo da skill de planilhas> Mapa_Comparativo_Web.xlsx
+python3 /mnt/skills/public/xlsx/scripts/recalc.py Mapa_Comparativo_Web.xlsx
 ```
 
 Confirme `status: success` e `total_errors: 0` antes de entregar. Ao final,
@@ -61,7 +61,8 @@ quais exigem pesquisa manual complementar.
    ```bash
    mkdir -p work/pdfs && unzip -o pacote.zip -d work/pdfs
    ```
-2. Para cada PDF, extraia texto com `pdftotext -layout` (ver a skill de leitura de PDF do seu ambiente; se for PDF escaneado, use OCR).
+2. Para cada PDF, extraia texto com `pdftotext -layout` (ver
+   `/mnt/skills/public/pdf-reading/SKILL.md`; se for PDF escaneado, use OCR).
 3. Identifique fornecedor (razão social, geralmente no cabeçalho/rodapé do
    PDF), itens cotados, preço unitário e quantidade cotada por item.
 4. **Trabalhe apenas com os orçamentos presentes no ZIP** — não pesquise na
@@ -76,7 +77,7 @@ quais exigem pesquisa manual complementar.
 
 ## Entrega
 
-Copie o `.xlsx` final para a pasta de saída e apresente-o ao usuário.
+Copie o `.xlsx` final para `/mnt/user-data/outputs/` e use `present_files`.
 Nomeie como `Mapa_Comparativo_<PROCESSO_ou_data>.xlsx` se o usuário informar
 um número de processo; caso contrário, `Mapa_Comparativo_Orcamentos.xlsx`.
 

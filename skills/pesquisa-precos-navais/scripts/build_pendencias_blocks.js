@@ -5,10 +5,10 @@
  *
  * Uso programático:
  *   const { pendenciasBlocks } = require('./build_pendencias_blocks.js');
- *   const blocks = [...outrosBlocos, ...pendenciasBlocks(pendencias, { secao: 10, processo: 'PE-00000/AAAA' })];
+ *   const blocks = [...outrosBlocos, ...pendenciasBlocks(pendencias, { secao: 10, processo: 'PE-90043/2026' })];
  *
  * Uso em linha de comando (imprime os blocos em JSON):
- *   node scripts/build_pendencias_blocks.js pendencias.json 10 PE-00000/AAAA > pend_blocks.json
+ *   node scripts/build_pendencias_blocks.js pendencias.json 10 PE-90043/2026 > pend_blocks.json
  *
  * Schema de cada pendência (ver também references/minutas_resposta.md):
  * {
@@ -20,19 +20,19 @@
  *   "responsavel": "Fulano de Tal",     // opcional, apenas o nome (sem "Sr.")
  *   "data_mensagem": "12/08/2026",
  *   "hora_mensagem": "14:32",           // opcional
- *   "assunto_original": "RE: Pedido de Cotação 00000",
+ *   "assunto_original": "RE: Pedido de Cotação 90043",
  *   "sintese": "Questiona se o item 44 admite material equivalente.",
  *   "itens_relacionados": [44, 45],     // opcional
  *   "criticidade": "Alta",              // Alta | Média | Baixa
  *   "prazo_sugerido": "Até 2 dias úteis",
- *   "providencia": "Consultar a unidade requisitante e replicar aos demais consultados.",
+ *   "providencia": "Consultar a OM requisitante e replicar aos demais consultados.",
  *   "fundamento": "IN SEGES/ME nº 65/2021, art. 5º, § 2º, III.",
  *   "minuta": {
  *     "assunto": "Pregão Eletrônico nº ... — Resposta a questionamento",
  *     "destinatario": "Ao NOME LTDA",
  *     "paragrafos": ["1. ...", "2. ...", "3. ...", "4. ...", "5. ...", "6. ..."],
  *     "fecho": "Atenciosamente,",
- *     "assinatura": ["<NOME>", "<Função>", "<Órgão>", "<contato> — <e-mail>"]
+ *     "assinatura": ["<POSTO NOME>", "<Função>", "<OM>", "<telefone> — <e-mail>"]
  *   }
  * }
  *
@@ -163,7 +163,7 @@ function pendenciasBlocks(pendencias, opts = {}) {
     }
     p.minuta.paragrafos.forEach(par => blocks.push({ type: "p", text: par }));
     blocks.push({ type: "p", text: p.minuta.fecho || "Atenciosamente," });
-    (p.minuta.assinatura || ["<NOME>", "<Função>", "<Órgão>", "<contato> — <e-mail institucional>"])
+    (p.minuta.assinatura || ["<POSTO/GRADUAÇÃO E NOME>", "<Função>", "<Organização Militar>", "<telefone> — <e-mail institucional>"])
       .forEach(l => blocks.push({ type: "p", text: l, size: 19 }));
   });
 

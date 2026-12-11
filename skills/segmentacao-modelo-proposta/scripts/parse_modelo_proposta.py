@@ -1,5 +1,5 @@
 """
-Extrai os itens de um Modelo de Proposta (.xlsx) de pregao eletronico para JSON.
+Extrai os itens de um Modelo de Proposta (.xlsx) da Marinha do Brasil para JSON.
 
 O arquivo e uma sequencia de blocos, um por item, sempre na mesma ordem. O parser
 navega por MARCADORES, nunca por posicao fixa de linha — blocos com 40 linhas de
@@ -8,7 +8,7 @@ references/metodologia.md, secao 2, para a tabela de marcadores.
 
 Saida (itens.json):
 {
-  "cabecalho": {"orgao": str, "pregao": str, "gerencia": str},
+  "cabecalho": {"om": str, "pregao": str, "gerencia": str},
   "itens": [
     {
       "item": int, "numero_estoque": str, "ncb": str,
@@ -59,7 +59,7 @@ def parse(caminho, aba=None):
     wb = openpyxl.load_workbook(caminho, data_only=True, read_only=True)
     ws = wb[aba] if aba else wb[wb.sheetnames[0]]
 
-    cabecalho = {"orgao": "", "pregao": "", "gerencia": ""}
+    cabecalho = {"om": "", "pregao": "", "gerencia": ""}
     itens, cur, modo = [], None, None
 
     for linha in ws.iter_rows(values_only=True):
@@ -71,8 +71,8 @@ def parse(caminho, aba=None):
         if cur is None:
             if a.upper().startswith(("PREGAO", "PREGÃO")):
                 cabecalho["pregao"] = a
-            elif "CENTRO DE" in a.upper() and not cabecalho["orgao"]:
-                cabecalho["orgao"] = a
+            elif "CENTRO DE" in a.upper() and not cabecalho["om"]:
+                cabecalho["om"] = a
             elif _s(linha[6]).upper().startswith(("GERENCIA", "GERÊNCIA")) \
                     and _s(linha[6]).upper() != "GERÊNCIA":
                 cabecalho["gerencia"] = _s(linha[6])

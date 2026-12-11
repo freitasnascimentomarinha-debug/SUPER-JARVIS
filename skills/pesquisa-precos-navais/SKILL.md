@@ -1,6 +1,6 @@
 ---
 name: pesquisa-precos-navais
-description: "Processa pacotes .tgz de e-mails (.eml) de fornecedores em resposta a pedidos de cotação/pesquisa de preços de um órgão público e gera o Mapa Comparativo de Preços (.xlsx) e o Relatório Gerencial (.docx), este com a seção de Mensagens Pendentes de Resposta e minutas em linguagem oficial fundamentada. Use sempre que o usuário enviar .tgz com e-mails de cotação de materiais, mencionar 'pesquisa de preços', 'mapa comparativo', 'cotação de fornecedores' ou processo licitatório, ou pedir para classificar e-mails de orçamento/dúvida/recusa. Use também sempre que quiser saber quais e-mails de fornecedor seguem sem resposta, levantar pendências e questionamentos não respondidos, ou pedir minuta/texto formal de resposta a fornecedor — dúvida técnica, prorrogação de prazo, recusa de cotar, proposta com vício ou valor divergente, pedido de valor estimado. Também para atualizar ou reprocessar mapa/relatório já existente com novos e-mails."
+description: "Processa pacotes .tgz de e-mails (.eml) de fornecedores em resposta a pedidos de cotação/pesquisa de preços da Marinha do Brasil (COMRJ/COPAB/CMM) e gera o Mapa Comparativo de Preços (.xlsx) e o Relatório Gerencial (.docx), este com a seção de Mensagens Pendentes de Resposta e minutas em linguagem oficial fundamentada. Use sempre que o usuário enviar .tgz com e-mails de cotação de sobressalentes, mencionar 'pesquisa de preços', 'mapa comparativo', 'cotação de fornecedores' ou processo tipo 'PE-xxxxx/AAAA', ou pedir para classificar e-mails de orçamento/dúvida/recusa. Use também sempre que quiser saber quais e-mails de fornecedor seguem sem resposta, levantar pendências e questionamentos não respondidos, ou pedir minuta/texto formal de resposta a fornecedor — dúvida técnica, prorrogação de prazo, recusa de cotar, proposta com vício ou valor divergente, pedido de valor estimado. Também para atualizar ou reprocessar mapa/relatório já existente com novos e-mails."
 ---
 
 # Pesquisa de Preços Navais — Processamento de E-mails de Fornecedores
@@ -61,7 +61,8 @@ histórico de thread (`in-reply-to`/corpo citado). Os anexos são salvos em
 `work/attachments/`.
 
 **Pré-passagem de templates (fazer ANTES de classificar):** colete os hashes de
-todos os anexos enviados por remetentes institucionais (domínio institucional do órgão, ex. `@orgao.gov.br`). Esses hashes são os
+todos os anexos enviados por remetentes institucionais (domínio `@marinha.mil.br`
+ou conta institucional, ex. `sobressalentes.comrj@gmail.com`). Esses hashes são os
 "templates em branco do órgão". Qualquer anexo de fornecedor com hash idêntico é o
 modelo devolvido sem preencher — não é orçamento, descarte para fins de preço.
 Fazer isso antes garante que funcione independentemente da ordem dos e-mails no lote.
@@ -74,11 +75,11 @@ Classifique em uma das 5 categorias, lendo o corpo e observando o remetente:
 - **Orçamento** — fornecedor envia preços (anexo com valores preenchidos).
 - **Dúvida** — pergunta sobre prazo/especificação/status, sem apresentar preço novo.
 - **Recusa** — fornecedor declina cotar.
-- **Outros** — notificações internas (ferramentas de gestão, etc.), catálogos soltos, spam.
+- **Outros** — notificações internas (Asana, etc.), catálogos soltos, spam.
 
 **Regra de ouro:** a classificação do e-mail e o aproveitamento do anexo são
 decisões **independentes**. E-mails de dúvida/recusa às vezes trazem anexo com
-cotação de preços válida (caso já observado em campo) — sempre abra os anexos
+cotação de preços válida (caso Nexbolt, PE-90043/2026) — sempre abra os anexos
 antes de descartar o e-mail como "sem dado de preço".
 
 **Marque também, em cada e-mail, o campo `requer_resposta` (true/false)** — ele
@@ -95,9 +96,9 @@ Recupere as datas de rodadas anteriores (1ª, 2ª cotação) a partir do texto c
 
 Ordem de confiabilidade (cascata — use a camada mais barata que funcionar):
 
-1. Excel/CSV estruturado (`openpyxl`, ver a skill de planilhas do seu ambiente)
+1. Excel/CSV estruturado (`openpyxl`, ver `/mnt/skills/public/xlsx/SKILL.md`)
 2. DOCX com tabela
-3. PDF nativo: `pdftotext -layout` (ver a skill de leitura de PDF do seu ambiente);
+3. PDF nativo: `pdftotext -layout` (ver `/mnt/skills/public/pdf-reading/SKILL.md`);
    para PDFs longos com um item por bloco, regex — ver `scripts/extract_pdf_items_regex.py`
 4. PDF escaneado: OCR (tesseract)
 5. **Visão direta**: se o OCR falhar ou devolver texto inútil (foto torta, carimbo,
@@ -156,7 +157,7 @@ usuário têm prioridade absoluta sobre qualquer critério abaixo.
 python3 scripts/build_mapa_comparativo.py \
   --quotes quotes.json --tabela-mestre tabela_mestre.json \
   --out Mapa_Comparativo_<PROCESSO>.xlsx
-python3 <script de recálculo da skill de planilhas> Mapa_Comparativo_<PROCESSO>.xlsx
+python3 /mnt/skills/public/xlsx/scripts/recalc.py Mapa_Comparativo_<PROCESSO>.xlsx
 ```
 Confirme `status: success` e `total_errors: 0` no recalc. Inclua a coluna
 **Código (PI/NSN)** entre o Nº do item e a Nomenclatura.
@@ -188,7 +189,7 @@ Leia `references/minutas_resposta.md` **por inteiro** antes deste passo. Depois:
    orçamento é a pendência mais fácil de perder.
 2. **Acrescente as pendências que nascem da própria análise dos dados**, ainda que
    o fornecedor nada tenha perguntado:
-   - proposta sem CNPJ, sem data de emissão, sem endereço/contato ou sem
+   - proposta sem CNPJ, sem data de emissão, sem endereço/telefone ou sem
      identificação do responsável → **P7** (art. 5º, § 2º, II, da IN 65/2021);
    - divergência `unitário × qtde ≠ total` detectada no passo 7 → **P7**;
    - proposta emitida há mais de 6 meses da divulgação prevista do edital → **P8**;
@@ -245,12 +246,12 @@ informação de gestão, não motivo para omitir a seção.
 No relatório, inclua a limitação metodológica padrão: o pacote normalmente não traz
 a lista completa de convidados (BCC) — a taxa de resposta é sobre quem respondeu.
 Registre também que a triagem de pendências alcança apenas as mensagens contidas no
-lote: resposta expedida por outro canal (ligação, ofício, sistema) não é visível
+lote: resposta expedida por outro canal (telefone, ofício, sistema) não é visível
 aqui e pode fazer constar como pendente algo já respondido.
 
 Depois de gerar, **sempre renderize e confira visualmente**:
 ```bash
-soffice --headless --convert-to pdf Relatorio_*.docx
+python /mnt/skills/public/docx/scripts/office/soffice.py --headless --convert-to pdf Relatorio_*.docx
 pdftoppm -jpeg -r 100 Relatorio_*.pdf page
 ```
 E use a ferramenta de visualização de imagem em cada `page-N.jpg`.
@@ -268,7 +269,7 @@ E use a ferramenta de visualização de imagem em cada `page-N.jpg`.
 
 ### 10. Entregar
 
-Copie os dois arquivos finais para a pasta de saída e apresente-os ao usuário.
+Copie os dois arquivos finais para `/mnt/user-data/outputs/` e use `present_files`.
 Nomeie como `Mapa_Comparativo_<PROCESSO>.xlsx` e `Relatorio_Gerencial_<PROCESSO>.docx`.
 
 ## Aprendizado incremental
