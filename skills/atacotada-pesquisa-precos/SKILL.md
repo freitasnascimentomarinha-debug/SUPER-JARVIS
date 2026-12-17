@@ -99,7 +99,7 @@ Regras que valem para todas as funções: **toda API citada é pública e sem ch
    ```bash
    python3 scripts/buscar_atas.py --pdm 7592 --referencia 10.01
    ```
-2. **Estado da API (verificado em 09/12/2026): o módulo de ARP do Compras.gov.br está devolvendo HTTP 404** — a mesma falha de assinatura que atingiu o módulo de preços. O script tenta a API e, quando ela falha, usa o fallback do PNCP (as atas são publicadas lá) e avisa. Re-teste a API de ARP antes de concluir que não há ata.
+2. **Fluxo do sistema (página de Adesões, auditado em 17/12/2026):** `modulo-arp/2_consultarARPItem` com `codigoPdm`/`codigoItem` + janela de vigência inicial de 360 dias, descartando `maximoAdesao == 0`, com filtros de esfera federal e UF do gerenciador; saldo por item no `3_consultarUnidadesItem` (linha GERENCIADORA). A API devolveu 404 em 09/12/2026 e **voltou em 17/12/2026 (lenta — timeout longo e retries)**. Detalhe completo em `references/adesoes.md` e `references/apis-sistema.md`. **Armadilha:** a janela de 360 dias esconde ata antiga prorrogada — amplie com `--janela-dias 900` quando procurar ata nacional/prorrogada.
 3. Regras: limite por órgão de **50% do quantitativo registrado** (Lei 14.133/2021, art. 86, §4º); a adesão só vale se for **vantajosa** (preço da ata abaixo do preço de referência); o órgão gerenciador precisa ser consultado e o fornecedor precisa aceitar.
 4. Entregue a análise (ata, item, preço, saldo, limite de 50%, vantagem) e, se o usuário aprovar, o ofício de adesão (modelo em `references/adesoes.md`) — **nunca envie o ofício sem aprovação**.
 
@@ -185,7 +185,8 @@ Para quem quiser a interface web em vez de usar a skill, o passo a passo está e
 - **HTTP 400 "tamanhoPagina: no mínimo 10":** você passou `tamanhoPagina` menor que 10. Use 10 ou mais (o buscador usa 500). Por quê: o mínimo da API é 10.
 - **Consulta por CATMAT devolve 0 registros:** o código pode não ter compras no período, ou a rota por item único devolve pouco para muitos códigos. Volte ao PDM da família (fluxo 1) — é a consulta que devolve dados.
 - **Busca por descrição no catálogo devolve 0:** o parâmetro `descricaoItem` da API não funciona como busca de texto. Use o PDM da família e ranqueie por similaridade local (fluxo 3).
-- **API de ARP devolve 404:** o módulo de ARP está fora do ar (verificado em 09/12/2026). Use o fallback do PNCP no `scripts/buscar_atas.py` e re-teste depois — não conclua que não há ata.
+- **API de ARP lenta/404:** o módulo de ARP devolveu 404 em 09/12/2026 e voltou em 17/12/2026, lento e com timeouts intermitentes. Use timeout ≥90 s e retries; se cair de novo, fallback do PNCP no `scripts/buscar_atas.py` — não conclua que não há ata.
+- **Ata prorrogada não aparece:** a busca filtra pela vigência *inicial* (360 dias no sistema). Ata antiga prorrogada fica fora — amplie a janela (`--janela-dias 900`) e confira `dataVigenciaFinal >= hoje`.
 - **PNCP instável (403 ou "Empty reply"):** a API do PNCP é intermitente. O script tenta 4 vezes; se falhar, avise e tente de novo depois.
 - **Preço de referência diferente do site:** a diferença costuma ser de metodologia, não de erro — o site casa CATMATs específicos por similaridade ≥75% e usa a unidade do CATMAT, enquanto a Cotação Rápida usa o PDM e a unidade pedida. Explique a diferença ao usuário em vez de "corrigir" o número.
 - **IPCA "atrasado":** o último mês publicado tem ~1 mês de defasagem. Não é erro — diga até qual mês a correção vai.
@@ -199,11 +200,12 @@ Responda em pt-BR, direto e com o resultado na mão: o preço de referência por
 
 1. **09/12/2026 — Formato correto da API de preços:** `tipo=codigoPdm&codigo=<PDM>` (família) e `tipo=codigoItemCatalogo&codigo=<código>` (item único). O formato antigo (`codigoItemCatalogo` direto) dá HTTP 404 desde ~jul/ago de 2026 (verificado com 1.324 registros para o PDM 7592 e 4.093 para o PDM 99).
 2. **09/12/2026 — Metodologia da Cotação Rápida:** últimos 12 meses; mesma unidade de fornecimento; descartar inexequíveis (fora de 0,3×–3× da mediana) + outliers por IQR (quantis inclusivos); até 5 preços a até ±30% da média dos limpos, mais recentes primeiro; referência = média dos selecionados; <3 preços = sinalizar (IN 65/2021, art. 5º).
-3. **09/12/2026 — Módulo de ARP fora do ar:** `modulo-arp` devolve HTTP 404 em todas as rotas testadas (1, 2, 3 e 5). Adesões usam o fallback do PNCP até a API voltar; o script avisa e re-testa.
+3. **09/12/2026 — Módulo de ARP fora do ar (superado em 17/12/2026):** `modulo-arp` devolvia HTTP 404 em todas as rotas testadas (1, 2, 3 e 5); em 17/12/2026 voltou a responder 200 (lento). Adesões usam a API com retries e fallback do PNCP.
 4. **09/12/2026 — Busca por descrição no catálogo não funciona:** `descricaoItem` devolve 0 resultados mesmo para descrições exatas. A sugestão de CATMAT usa a lista por PDM + similaridade local (≥70% alta, 45–70% revisar).
 5. **09/12/2026 — Sanitização para repositório público:** zero nomes, órgãos, e-mails, credenciais ou referências ao ambiente de origem. O nome do órgão no PDF é parâmetro opcional, vazio por padrão. Nenhuma chave de API na skill — todas as APIs são públicas e sem chave.
 6. **09/12/2026 — Segurança de envio:** nenhum envio a fornecedor ou órgão sem aprovação explícita do usuário. A credencial de e-mail da Cotação Direta é configurada pelo usuário, fora da skill.
 7. **09/12/2026 — Escopo ampliado para todas as abas:** a skill cobre todas as funções do sistema (Cotação Rápida, Cotação por item, CATMAT/CATSERV, Cotação Direta, Adesões, Notas Fiscais, Fornecedores, CNPJ, IPCA, Radar PNCP, documentos e instalação opcional), com o detalhe de cada função em `references/` (progressive disclosure).
+8. **17/12/2026 — Usar sempre o sistema:** o usuário determinou que pesquisa de preços/adesão/cotação pública é feita pelo sistema AtaCotada (esta skill, incl. o fluxo da página de Adesões), sem improvisar por outro meio. Auditoria do código-fonte e das APIs registrada em `references/apis-sistema.md`; `scripts/buscar_atas.py` alinhado ao fluxo real (janela de vigência, filtros esfera/UF, saldo por item, links do PNCP).
 
 ## Padrão mínimo de documento
 

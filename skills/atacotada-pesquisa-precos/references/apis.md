@@ -1,5 +1,7 @@
 # APIs públicas usadas pela skill (todas sem chave)
 
+Mapa completo auditado do sistema (páginas × APIs, parâmetros e campos): `references/apis-sistema.md`.
+
 Todas as APIs abaixo são públicas, gratuitas e **não precisam de chave, token ou login**. Se alguma pedir credencial, você está no endereço errado.
 
 ## Compras.gov.br — Dados Abertos
@@ -14,9 +16,9 @@ Base: `https://dadosabertos.compras.gov.br/`
 | Material | `modulo-material/3_consultarPdmMaterial?codigoPdm=<PDM>` | Detalhe de uma família PDM |
 | Material | `modulo-material/4_consultarItemMaterial?codigoPdm=<PDM>&pagina=1&tamanhoPagina=500` | Itens de uma família PDM (para sugerir CATMAT) |
 | Material | `modulo-material/4_consultarItemMaterial?codigoItem=<CATMAT>` | Detalhe de um CATMAT |
-| ARP | `modulo-arp/2_consultarARPItem?codigoPdm=<PDM>&pagina=1&tamanhoPagina=100` | Itens de ata por família (**fora do ar em 09/12/2026 — HTTP 404**) |
-| ARP | `modulo-arp/3_consultarUnidadesItem?numeroAta=<n>&unidadeGerenciadora=<UASG>` | Saldos por unidade da ata (**fora do ar em 09/12/2026**) |
-| ARP | `modulo-arp/5_consultarAdesoesItem?numeroAta=<n>&unidadeGerenciadora=<UASG>` | Adesões já aprovadas (**fora do ar em 09/12/2026**) |
+| ARP | `modulo-arp/2_consultarARPItem?codigoPdm=<PDM>&dataVigenciaInicialMin=<AAAA-MM-DD>&dataVigenciaInicialMax=<AAAA-MM-DD>&pagina=1&tamanhoPagina=100` | Itens de ata por família (404 em 09/12/2026; **voltou em 17/12/2026, lento** — ver `apis-sistema.md`) |
+| ARP | `modulo-arp/3_consultarUnidadesItem?numeroAta=<n>&unidadeGerenciadora=<UASG>` | Saldos por unidade da ata (idem) |
+| ARP | `modulo-arp/5_consultarAdesoesItem?numeroAta=<n>&unidadeGerenciadora=<UASG>` | Adesões já aprovadas (idem) |
 | Fornecedor | `modulo-fornecedor/1_consultarFornecedor?cnpj=<CNPJ>&ativo=true` | SICAF: situação do fornecedor |
 | Fornecedor | `modulo-fornecedor/1_consultarFornecedor?codigoCnae=<CNAE>&ativo=true` | Fornecedores por CNAE (o parâmetro é `codigoCnae` e a consulta exige `ativo=true`; sem ele, a API devolve HTTP 404) |
 
